@@ -20,10 +20,13 @@ export async function PATCH(req: Request) {
   const target = state.users.find((u) => u.id === user.id);
   if (!target) return NextResponse.json({ error: "User tidak ditemukan." }, { status: 404 });
   if (body.theme) {
+    // Skema tema baru hanya { mode: "gelap" | "terang", editorTheme }.
+    // Nilai lama ("sistem", warna aksen) diabaikan tanpa error.
+    const currentMode = target.theme?.mode === "terang" ? "terang" : "gelap";
     target.theme = {
-      mode: ["sistem", "terang", "gelap"].includes(body.theme.mode) ? body.theme.mode : target.theme.mode,
-      accent: ["biru", "ungu", "hijau"].includes(body.theme.accent) ? body.theme.accent : target.theme.accent,
-      editorTheme: typeof body.theme.editorTheme === "string" ? body.theme.editorTheme : target.theme.editorTheme,
+      mode: ["terang", "gelap"].includes(body.theme.mode) ? body.theme.mode : currentMode,
+      editorTheme:
+        typeof body.theme.editorTheme === "string" ? body.theme.editorTheme : target.theme?.editorTheme || "default",
     };
   }
   if (typeof body.name === "string" && body.name.trim() && target.role !== "guest") {

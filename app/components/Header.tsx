@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { loadTheme, saveTheme, applyTheme, EDITOR_THEMES } from "@/lib/themeClient";
+import { loadTheme, saveTheme, applyTheme, normalizeTheme } from "@/lib/themeClient";
 import type { ThemePrefs } from "@/lib/types";
 
 interface MeUser {
@@ -16,8 +16,6 @@ interface MeUser {
 export default function Header() {
   const [user, setUser] = useState<MeUser | null>(null);
   const [theme, setTheme] = useState<ThemePrefs | null>(null);
-  const [open, setOpen] = useState(false);
-  const popRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -30,30 +28,29 @@ export default function Header() {
       .then((d) => {
         if (d.user) {
           setUser(d.user);
-          // Tema per akun menang bila berbeda dari lokal
-          if (d.user.theme && JSON.stringify(d.user.theme) !== JSON.stringify(local)) {
-            setTheme(d.user.theme);
-            try {
-              localStorage.setItem("wcp-theme", JSON.stringify(d.user.theme));
-            } catch {}
-            applyTheme(d.user.theme);
+          // Tema per akun menang bila berbeda dari lokal. Nilai skema lama
+          // (mode "sistem"/aksen) dinormalisasi sekali lalu disimpan eksplisit.
+          if (d.user.theme) {
+            const serverTheme = normalizeTheme(d.user.theme);
+            const legacy =
+              (d.user.theme as any).mode !== serverTheme.mode || "accent" in (d.user.theme as any);
+            if (JSON.stringify(serverTheme) !== JSON.stringify(local)) {
+              setTheme(serverTheme);
+              try {
+                localStorage.setItem("wcp-theme", JSON.stringify(serverTheme));
+              } catch {}
+              applyTheme(serverTheme);
+            }
+            if (legacy) saveTheme(serverTheme);
           }
         }
       })
       .catch(() => {});
   }, [pathname]);
 
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (popRef.current && !popRef.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("click", onDoc);
-    return () => document.removeEventListener("click", onDoc);
-  }, []);
-
-  function update(patch: Partial<ThemePrefs>) {
+  function toggleMode() {
     if (!theme) return;
-    const next = { ...theme, ...patch };
+    const next: ThemePrefs = { ...theme, mode: theme.mode === "gelap" ? "terang" : "gelap" };
     setTheme(next);
     saveTheme(next);
   }
@@ -84,43 +81,16 @@ export default function Header() {
           {user?.role === "admin" && <Link href="/admin">Admin</Link>}
         </nav>
         <div className="header-right">
-          <div className="theme-panel" ref={popRef}>
-            <button className="btn btn-small" onClick={() => setOpen(!open)} aria-label="Ganti tema">
-              🎨 Tema
+          {theme && (
+            <button
+              className="btn btn-small"
+              onClick={toggleMode}
+              aria-label={theme.mode === "gelap" ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
+              title={theme.mode === "gelap" ? "Tema gelap — klik untuk terang" : "Tema terang — klik untuk gelap"}
+            >
+              {theme.mode === "gelap" ? "🌙 Gelap" : "☀️ Terang"}
             </button>
-            {open && theme && (
-              <div className="theme-pop">
-                <label>Mode tampilan</label>
-                <select
-                  className="select"
-                  value={theme.mode}
-                  onChange={(e) => update({ mode: e.target.value as ThemePrefs["mode"] })}
-                >
-                  <option value="sistem">Ikuti sistem</option>
-                  <option value="terang">Terang</option>
-                  <option value="gelap">Gelap</option>
-                </select>
-                <label>Warna aksen</label>
-                <div className="accent-dots">
-                  <button style={{ background: "#2563EB" }} className={theme.accent === "biru" ? "active" : ""} onClick={() => update({ accent: "biru" })} aria-label="Biru" />
-                  <button style={{ background: "#7C3AED" }} className={theme.accent === "ungu" ? "active" : ""} onClick={() => update({ accent: "ungu" })} aria-label="Ungu" />
-                  <button style={{ background: "#059669" }} className={theme.accent === "hijau" ? "active" : ""} onClick={() => update({ accent: "hijau" })} aria-label="Hijau" />
-                </div>
-                <label>Tema editor</label>
-                <select
-                  className="select"
-                  value={theme.editorTheme}
-                  onChange={(e) => update({ editorTheme: e.target.value })}
-                >
-                  {EDITOR_THEMES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
+          )}
           {loggedIn ? (
             <>
               <span className="user-chip">Halo, {user.name}</span>

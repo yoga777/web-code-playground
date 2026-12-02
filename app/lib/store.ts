@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
-import type { AppState, Project, User } from "./types";
+import type { AppState, Project, ThemePrefs, User } from "./types";
 import { DEFAULT_THEME } from "./types";
 import { starterFiles, toLanguageConfigs, TEMPLATES } from "./catalog";
 
@@ -175,7 +175,12 @@ export function publicUser(u: User) {
     email: u.email,
     name: u.name,
     role: u.role,
-    theme: u.theme,
+    // Buang medan skema lama (warna aksen); mode lama diteruskan apa adanya
+    // agar klien bisa memigrasikannya sekali (mis. "sistem" -> gelap/terang).
+    theme: {
+      mode: (u.theme?.mode as ThemePrefs["mode"]) || "gelap",
+      editorTheme: u.theme?.editorTheme || "default",
+    },
     createdAt: u.createdAt,
   };
 }

@@ -1,14 +1,23 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { loadState, saveState } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-/** Toggle suka (like) pada project publik. */
+/**
+ * Toggle suka (like) pada project publik.
+ * WAJIB LOGIN: hanya user terdaftar (role user/admin) yang boleh menyukai.
+ * Sesi tamu / belum bersesi ditolak 401.
+ */
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await getCurrentUser(true);
-  if (!user) return NextResponse.json({ error: "Tidak ada sesi." }, { status: 401 });
+  const user = await getSessionUser();
+  if (!user || user.role === "guest") {
+    return NextResponse.json(
+      { error: "Masuk dulu untuk menyukai code ini.", needLogin: true },
+      { status: 401 }
+    );
+  }
   const state = await loadState();
   const project = state.projects.find((p) => p.id === id);
   if (!project) return NextResponse.json({ error: "Project tidak ditemukan." }, { status: 404 });

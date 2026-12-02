@@ -2,8 +2,7 @@ export type Role = "admin" | "user" | "guest";
 export type Visibility = "private" | "public" | "unlisted";
 
 export interface ThemePrefs {
-  mode: "sistem" | "terang" | "gelap";
-  accent: "biru" | "ungu" | "hijau";
+  mode: "gelap" | "terang";
   editorTheme: string;
 }
 
@@ -69,7 +68,6 @@ export interface AppState {
 }
 
 export const DEFAULT_THEME: ThemePrefs = {
-  mode: "sistem",
-  accent: "biru",
+  mode: "gelap",
   editorTheme: "default",
 };

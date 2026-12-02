@@ -32,6 +32,15 @@ function DaftarIsi() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [restoring, setRestoring] = useState(true);
+  const [me, setMe] = useState<{ role: string } | null>(null);
+  const [likePrompt, setLikePrompt] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setMe(d.user ? { role: d.user.role } : null))
+      .catch(() => {});
+  }, []);
 
   // Pulihkan tab/filter/scroll dari sessionStorage (nyaman saat Back dari editor)
   useEffect(() => {
@@ -87,24 +96,50 @@ function DaftarIsi() {
     if (!restoring) muat();
   }, [muat, restoring]);
 
-  useEffect(() => {
+  const muatStats = useCallback(() => {
     fetch("/api/stats")
       .then((r) => r.json())
       .then(setStats)
       .catch(() => {});
-    const t = setInterval(() => {
-      fetch("/api/stats").then((r) => r.json()).then(setStats).catch(() => {});
-    }, 30000);
-    return () => clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    muatStats();
+    const t = setInterval(muatStats, 30000);
+    return () => clearInterval(t);
+  }, [muatStats]);
 
   async function like(e: React.MouseEvent, row: Row) {
     e.preventDefault();
     e.stopPropagation();
-    const res = await fetch(`/api/projects/${row.id}/like`, { method: "POST" });
-    if (res.ok) {
+    // Like wajib login — tamu/belum login tidak mengubah angka sama sekali.
+    if (!me || me.role === "guest") {
+      setLikePrompt(true);
+      return;
+    }
+    // Optimistic: angka & hati berubah SEKETIKA, strip statistik ikut berubah.
+    const delta = row.liked ? -1 : 1;
+    const prevRow = row;
+    setRows((prev) =>
+      prev.map((r) => (r.id === row.id ? { ...r, likes: r.likes + delta, liked: !r.liked } : r))
+    );
+    setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes + delta) } : s));
+    try {
+      const res = await fetch(`/api/projects/${row.id}/like`, { method: "POST" });
+      if (res.status === 401) {
+        // Sesi ternyata tamu/kedaluwarsa — kembalikan tampilan & ajak masuk.
+        setRows((prev) => prev.map((r) => (r.id === row.id ? prevRow : r)));
+        setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes - delta) } : s));
+        setLikePrompt(true);
+        return;
+      }
+      if (!res.ok) throw new Error("gagal");
       const d = await res.json();
       setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, likes: d.likes, liked: d.liked } : r)));
+      muatStats(); // samakan strip statistik dengan DB seketika, tanpa menunggu polling
+    } catch {
+      setRows((prev) => prev.map((r) => (r.id === row.id ? prevRow : r)));
+      setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes - delta) } : s));
     }
   }
 
@@ -245,6 +280,26 @@ function DaftarIsi() {
             <button className="btn btn-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
               Berikutnya →
             </button>
+          </div>
+        </div>
+      )}
+
+      {likePrompt && (
+        <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3>❤️ Masuk untuk menyukai</h3>
+            <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
+            <div className="modal-actions">
+              <Link
+                href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/")}`}
+                className="btn btn-primary"
+              >
+                Masuk
+              </Link>
+              <button className="btn" onClick={() => setLikePrompt(false)}>
+                Nanti saja
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -25,7 +25,13 @@ export default function LoginPage() {
       setError(d.error || "Gagal masuk.");
       return;
     }
-    router.push(d.user.role === "admin" ? "/admin" : "/dashboard");
+    // Hormati ?next= (mis. dari ajakan "Masuk untuk menyukai") — hanya path internal.
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) {
+      router.push(next);
+    } else {
+      router.push(d.user.role === "admin" ? "/admin" : "/dashboard");
+    }
   }
 
   return (

@@ -82,6 +82,15 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
   const [stdin, setStdin] = useState("");
   const [liked, setLiked] = useState(project.liked);
   const [likes, setLikes] = useState(project.likes);
+  const [meRole, setMeRole] = useState<string | null>(null);
+  const [likePrompt, setLikePrompt] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setMeRole(d.user ? d.user.role : null))
+      .catch(() => {});
+  }, []);
   const [outputMode, setOutputMode] = useState<"preview" | "console" | "sql">("preview");
 
   const cmRef = useRef<any>(null);
@@ -271,11 +280,31 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
   // ---------- Aksi lain ----------
   async function toggleLike() {
-    const res = await fetch(`/api/projects/${project.id}/like`, { method: "POST" });
-    if (res.ok) {
+    // Like wajib login — tamu/belum login tidak mengubah angka sama sekali.
+    if (!meRole || meRole === "guest") {
+      setLikePrompt(true);
+      return;
+    }
+    // Optimistic: berubah seketika, rollback bila API gagal.
+    const prevLiked = liked;
+    const prevLikes = likes;
+    setLiked(!liked);
+    setLikes(likes + (liked ? -1 : 1));
+    try {
+      const res = await fetch(`/api/projects/${project.id}/like`, { method: "POST" });
+      if (res.status === 401) {
+        setLiked(prevLiked);
+        setLikes(prevLikes);
+        setLikePrompt(true);
+        return;
+      }
+      if (!res.ok) throw new Error("gagal");
       const d = await res.json();
       setLiked(d.liked);
       setLikes(d.likes);
+    } catch {
+      setLiked(prevLiked);
+      setLikes(prevLikes);
     }
   }
 
@@ -357,6 +386,26 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
           {liked ? "❤️" : "🤍"} {likes}
         </button>
       </div>
+
+      {likePrompt && (
+        <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3>❤️ Masuk untuk menyukai</h3>
+            <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
+            <div className="modal-actions">
+              <Link
+                href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`}
+                className="btn btn-primary"
+              >
+                Masuk
+              </Link>
+              <button className="btn" onClick={() => setLikePrompt(false)}>
+                Nanti saja
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="editor-topbar" style={{ borderTop: "none", paddingTop: 0 }}>
         <button className="btn btn-run" onClick={jalankan} disabled={!runnable || running}>
