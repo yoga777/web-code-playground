@@ -75,6 +75,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
   const [saveStatus, setSaveStatus] = useState<"tersimpan" | "menyimpan" | "gagal" | "">("");
   const [cmReady, setCmReady] = useState(false);
   const [editorTheme, setEditorTheme] = useState("default");
+  const [appMode, setAppMode] = useState<"gelap" | "terang">("gelap");
   const [showOutput, setShowOutput] = useState(false);
   const [running, setRunning] = useState(false);
   const [srcDoc, setSrcDoc] = useState<string>("");
@@ -91,6 +92,13 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
       .then((r) => r.json())
       .then((d) => setMeRole(d.user ? d.user.role : null))
       .catch(() => {});
+  }, []);
+
+  // Mode aplikasi saat ini — untuk permukaan yang harus sadar tema di
+  // tingkat konten (teks placeholder pratinjau). Perubahan berikutnya
+  // ditangkap listener "wcp-theme-change" di bawah.
+  useEffect(() => {
+    setAppMode(loadTheme().mode);
   }, []);
   const [outputMode, setOutputMode] = useState<"preview" | "console" | "sql">("preview");
 
@@ -117,6 +125,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
       if (!CM || !textareaRef.current || cmRef.current) return;
       const prefs = loadTheme();
       setEditorTheme(prefs.editorTheme);
+      setAppMode(prefs.mode);
       const cm = CM.fromTextArea(textareaRef.current, {
         lineNumbers: true,
         indentUnit: 2,
@@ -146,6 +155,8 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         setEditorTheme(t);
         cmRef.current?.setOption("theme", t);
       }
+      const m = e.detail?.mode;
+      if (m === "gelap" || m === "terang") setAppMode(m);
     }
     window.addEventListener("wcp-theme-change", onTheme);
     return () => window.removeEventListener("wcp-theme-change", onTheme);
@@ -524,14 +535,6 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         </div>
       )}
 
-      <div className="file-tabs">
-        {files.map((f, i) => (
-          <button key={f.name + i} className={i === active ? "active" : ""} onClick={() => switchFile(i)}>
-            {f.name}
-          </button>
-        ))}
-      </div>
-
       <div className="mobile-switch">
         <button className={!showOutput ? "active" : ""} onClick={() => setShowOutput(false)}>
           Kode
@@ -543,10 +546,18 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
       <div className={`editor-main ${showOutput ? "show-output" : ""}`}>
         <div className="editor-pane">
+          {/* Baris tab file = header kolom kiri (tinggi sama dengan header HASIL) */}
+          <div className="file-tabs">
+            {files.map((f, i) => (
+              <button key={f.name + i} className={i === active ? "active" : ""} onClick={() => switchFile(i)}>
+                {f.name}
+              </button>
+            ))}
+          </div>
           <textarea ref={textareaRef} defaultValue={files[0]?.content || ""} />
           {!cmReady && <p style={{ padding: 12, color: "var(--muted)" }}>Memuat editor…</p>}
           {(project.language === "python" || serverRun) && (
-            <div style={{ borderTop: "1px solid var(--border)", padding: 8 }}>
+            <div className="stdin-box">
               <label style={{ fontSize: 13, color: "var(--muted)" }}>
                 Input (stdin) — satu baris untuk setiap kali program membaca masukan:
               </label>
@@ -581,7 +592,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
                 ref={iframeRef}
                 title="Pratinjau"
                 sandbox="allow-scripts"
-                srcDoc={srcDoc || "<p style='font-family:sans-serif;color:#666;padding:16px'>Tekan ▶ Jalankan untuk melihat hasil.</p>"}
+                srcDoc={srcDoc || `<p style='font-family:sans-serif;color:${appMode === "gelap" ? "#9db0c8" : "#666"};padding:16px'>Tekan ▶ Jalankan untuk melihat hasil.</p>`}
               />
             )}
             {outputMode === "console" && (
