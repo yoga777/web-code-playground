@@ -4,9 +4,58 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Playground kode statis: tulis & jalankan HTML, CSS, JavaScript, TypeScript, Python, dan SQL langsung di browser. Tanpa server, tanpa login, semua gratis — siap di-host di GitHub Pages." />
-    <link rel="icon" href="data:," />
-    <title>Web Code Playground — Versi GitHub Pages</title>
+    <title>Web Code Playground — Tulis &amp; Jalankan Kode Online Gratis (HTML, CSS, JS, Python, SQL)</title>
+    <meta name="description" content="Tulis dan jalankan kode online gratis langsung dari browser: HTML, CSS, JavaScript, Python, dan SQL. Tanpa login, tanpa install — mulai coding sekarang!" />
+    <meta name="keywords" content="code playground, coding online, jalankan kode online, editor kode online, belajar coding, belajar pemrograman, html, css, javascript, typescript, python, sql, json, playground gratis, tanpa login" />
+    <meta name="author" content="Yuga Adi Kusuma" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://yoga777.github.io/web-code-playground/" />
+    <meta name="theme-color" content="#2563EB" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Web Code Playground" />
+    <meta property="og:title" content="Web Code Playground — Tulis &amp; Jalankan Kode Online Gratis (HTML, CSS, JS, Python, SQL)" />
+    <meta property="og:description" content="Tulis dan jalankan kode online gratis langsung dari browser: HTML, CSS, JavaScript, Python, dan SQL. Tanpa login, tanpa install — mulai coding sekarang!" />
+    <meta property="og:url" content="https://yoga777.github.io/web-code-playground/" />
+    <meta property="og:image" content="https://yoga777.github.io/web-code-playground/og-image.svg" />
+    <meta property="og:locale" content="id_ID" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Web Code Playground — Tulis &amp; Jalankan Kode Online Gratis (HTML, CSS, JS, Python, SQL)" />
+    <meta name="twitter:description" content="Tulis dan jalankan kode online gratis langsung dari browser: HTML, CSS, JavaScript, Python, dan SQL. Tanpa login, tanpa install — mulai coding sekarang!" />
+    <meta name="twitter:image" content="https://yoga777.github.io/web-code-playground/og-image.svg" />
+    <!-- Favicon: logo resmi — kotak rounded biru #2563EB berisi simbol </> putih -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563EB'/%3E%3Cg fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 24 18 32l10 8'/%3E%3Cpath d='M38 22 30 42'/%3E%3Cpath d='m36 24 10 8-10 8'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["WebApplication", "SoftwareApplication"],
+      "name": "Web Code Playground",
+      "url": "https://yoga777.github.io/web-code-playground/",
+      "description": "Tulis dan jalankan kode online gratis langsung dari browser: HTML, CSS, JavaScript, Python, dan SQL. Tanpa login, tanpa install.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Membutuhkan browser modern dengan JavaScript aktif",
+      "inLanguage": "id",
+      "author": { "@type": "Person", "name": "Yuga Adi Kusuma" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+      "featureList": [
+        "Editor kode online dengan syntax highlighting",
+        "Live preview HTML, CSS, dan JavaScript",
+        "Jalankan JavaScript dan TypeScript di browser",
+        "Jalankan Python di browser (termasuk input())",
+        "Jalankan SQL di database SQLite contoh",
+        "Validator dan formatter JSON",
+        "Mode editor PHP, Java, C, C++, dan Go",
+        "Katalog template siap pakai",
+        "Simpan project tanpa batas di browser",
+        "Bagikan project lewat tautan"
+      ]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -60,7 +109,7 @@
       /* ===== Nav ===== */
       .topnav{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
       .topnav .brand{font-weight:800;font-size:.95rem;margin-right:.6rem;display:flex;align-items:center;gap:.45rem}
-      .topnav .brand .mark{background:var(--accent);color:#fff;border-radius:8px;padding:.15rem .45rem;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+      .topnav .brand .logo{flex:0 0 auto;display:block}
       .navbtn{border-color:transparent;background:transparent;font-weight:700;color:var(--muted);padding:.45rem .8rem}
       .navbtn[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
       .topnav .spacer{flex:1}
@@ -164,7 +213,7 @@
       /* ===== Catalog / projects ===== */
       .scroll-page{overflow:auto;padding:1rem .9rem 2rem}
       .page-wrap{max-width:1060px;margin:0 auto}
-      .page-wrap h1{font-size:1.45rem;margin:.2rem 0 .3rem}
+      .page-wrap h1,.page-wrap .page-title{font-size:1.45rem;margin:.2rem 0 .3rem}
       .page-wrap .sub{color:var(--muted);margin:0 0 1.1rem;line-height:1.6}
       .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
       .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.55rem}
@@ -250,7 +299,7 @@
   </head>
   <body>
     <nav class="topnav" aria-label="Navigasi utama">
-      <span class="brand"><span class="mark">&lt;/&gt;</span> Code Playground</span>
+      <span class="brand"><svg class="logo" width="30" height="30" viewBox="0 0 64 64" role="img" aria-label="Logo Web Code Playground" focusable="false"><rect width="64" height="64" rx="14" fill="#2563EB"/><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 24 18 32l10 8"/><path d="M38 22 30 42"/><path d="m36 24 10 8-10 8"/></g></svg> Code Playground</span>
       <button class="navbtn" data-nav="list" aria-current="page">Daftar Code</button>
       <button class="navbtn" data-nav="templates">Template</button>
       <button class="navbtn" data-nav="projects">Project Saya</button>
@@ -265,8 +314,8 @@
         <div class="scroll-page"><div class="page-wrap">
           <div class="list-hero">
             <div>
-              <h1>Jelajahi Code Playground</h1>
-              <p class="sub">Pilih code yang sudah jadi untuk dibuka di editor — jalankan, ubah sesukamu, simpan sebagai milikmu. Atau buat code baru dari nol. Tanpa login, semua gratis.</p>
+              <h1>Web Code Playground</h1>
+              <p class="sub">Jelajahi &amp; pilih code yang sudah jadi untuk dibuka di editor — jalankan, ubah sesukamu, simpan sebagai milikmu. Atau buat code baru dari nol. Tanpa login, semua gratis.</p>
             </div>
             <button class="btn-accent btn-new" id="newCodeBtn">+ Code Baru</button>
           </div>
@@ -296,15 +345,15 @@
       <section class="view" id="view-picker">
         <div class="scroll-page"><div class="page-wrap">
           <button class="btn-ghost" id="pickerBack" style="font-weight:800;color:var(--accent);padding-left:0">← Kembali ke daftar</button>
-          <h1>Pilih bahasa pemrogramanmu untuk memulai</h1>
+          <h2 class="page-title">Pilih bahasa pemrogramanmu untuk memulai</h2>
           <p class="sub">Klik satu bahasa — editor langsung terbuka dengan contoh awal yang siap dijalankan atau diubah. Tidak perlu login.</p>
-          <h2 class="pick-group">Paling populer</h2>
+          <h3 class="pick-group">Paling populer</h3>
           <div class="pick-grid">
             <button class="pick-btn" data-pick="web"><span class="lang-ico lg" style="background:#c2410c">&lt;/&gt;</span><span><span class="pick-name">Website</span><span class="pick-note">HTML · CSS · JavaScript — hasil langsung tampil di pratinjau</span></span></button>
             <button class="pick-btn" data-pick="c"><span class="lang-ico lg" style="background:#00599c">C</span><span><span class="pick-name">C</span><span class="pick-note">Bahasa dasar pemrograman — mode editor</span></span></button>
             <button class="pick-btn" data-pick="cpp"><span class="lang-ico lg" style="background:#1e5aa8">C++</span><span><span class="pick-name">C++</span><span class="pick-note">Lanjutan dari C dengan class &amp; STL — mode editor</span></span></button>
           </div>
-          <h2 class="pick-group">Lainnya</h2>
+          <h3 class="pick-group">Lainnya</h3>
           <div class="pick-grid">
             <button class="pick-btn" data-pick="javascript"><span class="lang-ico lg" style="background:#eab308;color:#1c1917">JS</span><span><span class="pick-name">JavaScript</span><span class="pick-note">Bisa dijalankan — hasil tampil di konsol</span></span></button>
             <button class="pick-btn" data-pick="typescript"><span class="lang-ico lg" style="background:#1d6fb8">TS</span><span><span class="pick-name">TypeScript</span><span class="pick-note">Bisa dijalankan — JavaScript dengan tipe data</span></span></button>
@@ -427,7 +476,7 @@
       <!-- ================= TEMPLATES ================= -->
       <section class="view" id="view-templates">
         <div class="scroll-page"><div class="page-wrap">
-          <h1>Katalog Template</h1>
+          <h2 class="page-title">Katalog Template</h2>
           <p class="sub">Mulai dari contoh yang sudah berjalan, lalu ubah sesukamu. Menekan “Pakai Template” akan mengganti isi editor — project yang sedang dibuka tidak ikut terhapus karena tersimpan terpisah di Project Saya.</p>
           <div class="grid" id="templateGrid"></div>
         </div></div>
@@ -436,7 +485,7 @@
       <!-- ================= PROJECTS ================= -->
       <section class="view" id="view-projects">
         <div class="scroll-page"><div class="page-wrap">
-          <h1>Project Saya</h1>
+          <h2 class="page-title">Project Saya</h2>
           <p class="sub">Project tersimpan di <strong>browser ini</strong> (localStorage) — tanpa akun dan tanpa server, jadi project hanya ada di perangkat &amp; browser yang sama. Untuk memindahkan project ke perangkat lain, gunakan tombol <strong>Bagikan</strong> (tautan berisi kode) atau unduh ZIP-nya. Jumlah project tidak dibatasi.</p>
           <div class="searchrow">
             <input type="search" id="projectSearch" placeholder="Cari project berdasarkan nama atau bahasa…" aria-label="Cari project" />
