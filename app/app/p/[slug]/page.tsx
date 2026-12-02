@@ -23,7 +23,9 @@ export default function PublicPage() {
       <main className="wrap">
         <div className="empty">
           <p>❌ {error}</p>
-          <a href="/" className="btn">← Kembali ke daftar</a>
+          <a href="/" className="btn">
+            <span className="ic" aria-hidden="true">←</span> Kembali ke daftar
+          </a>
         </div>
       </main>
     );
@@ -33,7 +35,16 @@ export default function PublicPage() {
     <div>
       <div className="wrap" style={{ paddingTop: 12, paddingBottom: 4 }}>
         <p style={{ color: "var(--muted)", fontSize: 14, margin: 0 }}>
-          Dibuat oleh <b>{project.ownerName}</b> · 👁 {project.views} dilihat · ❤️ {project.likes} suka
+          Dibuat oleh <b>{project.ownerName}</b> ·{" "}
+          <span className="num">
+            <span className="ic" aria-hidden="true">👁</span>
+            {project.views} dilihat
+          </span>{" "}
+          ·{" "}
+          <span className="num">
+            <span className="ic" aria-hidden="true">❤️</span>
+            {project.likes} suka
+          </span>
           {project.mine ? " · Ini project Anda — silakan edit langsung." : " · Mode lihat — pakai menu Lainnya → Duplikat/Fork untuk menyalin & mengedit."}
         </p>
       </div>

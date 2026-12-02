@@ -29,7 +29,7 @@ function DaftarIsi() {
   const [rows, setRows] = useState<Row[]>([]);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
-  const [stats, setStats] = useState<any>(null);
+  const [maintenance, setMaintenance] = useState(false);
   const [loading, setLoading] = useState(true);
   const [restoring, setRestoring] = useState(true);
   const [me, setMe] = useState<{ role: string } | null>(null);
@@ -96,18 +96,20 @@ function DaftarIsi() {
     if (!restoring) muat();
   }, [muat, restoring]);
 
-  const muatStats = useCallback(() => {
+  // Strip statistik sudah tidak ditampilkan di landing; /api/stats hanya
+  // dipakai untuk info pemeliharaan (endpoint tetap dipakai dashboard/admin).
+  const cekMaintenance = useCallback(() => {
     fetch("/api/stats")
       .then((r) => r.json())
-      .then(setStats)
+      .then((d) => setMaintenance(!!d.maintenance))
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    muatStats();
-    const t = setInterval(muatStats, 30000);
+    cekMaintenance();
+    const t = setInterval(cekMaintenance, 30000);
     return () => clearInterval(t);
-  }, [muatStats]);
+  }, [cekMaintenance]);
 
   async function like(e: React.MouseEvent, row: Row) {
     e.preventDefault();
@@ -117,29 +119,25 @@ function DaftarIsi() {
       setLikePrompt(true);
       return;
     }
-    // Optimistic: angka & hati berubah SEKETIKA, strip statistik ikut berubah.
+    // Optimistic: angka & hati pada baris berubah SEKETIKA, rollback bila gagal.
     const delta = row.liked ? -1 : 1;
     const prevRow = row;
     setRows((prev) =>
       prev.map((r) => (r.id === row.id ? { ...r, likes: r.likes + delta, liked: !r.liked } : r))
     );
-    setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes + delta) } : s));
     try {
       const res = await fetch(`/api/projects/${row.id}/like`, { method: "POST" });
       if (res.status === 401) {
         // Sesi ternyata tamu/kedaluwarsa — kembalikan tampilan & ajak masuk.
         setRows((prev) => prev.map((r) => (r.id === row.id ? prevRow : r)));
-        setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes - delta) } : s));
         setLikePrompt(true);
         return;
       }
       if (!res.ok) throw new Error("gagal");
       const d = await res.json();
       setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, likes: d.likes, liked: d.liked } : r)));
-      muatStats(); // samakan strip statistik dengan DB seketika, tanpa menunggu polling
     } catch {
       setRows((prev) => prev.map((r) => (r.id === row.id ? prevRow : r)));
-      setStats((s: any) => (s ? { ...s, totalLikes: Math.max(0, s.totalLikes - delta) } : s));
     }
   }
 
@@ -150,40 +148,82 @@ function DaftarIsi() {
   return (
     <main className="wrap">
       <section className="hero enter">
-        <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
-        <p>
-          Playground kode gratis untuk pemula: HTML, CSS, JavaScript, Python, dan SQL bisa dijalankan langsung.
-          Tanpa instal, tanpa biaya — semua fitur gratis.
-        </p>
-        <Link href="/bahasa" className="btn btn-primary" style={{ minHeight: 44 }}>
-          + Code Baru
-        </Link>
-        {stats && (
-          <div className="stats-strip">
-            <div className="stat">
-              <span className="stat-num">{stats.totalProjects}</span>
-              <span className="stat-lbl">Code publik</span>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
+            <p>
+              Playground kode gratis untuk pemula: HTML, CSS, JavaScript, Python, dan SQL bisa dijalankan langsung.
+              Tanpa instal, tanpa biaya — semua fitur gratis.
+            </p>
+            <Link href="/bahasa" className="btn btn-primary btn-lg">
+              <span className="ic" aria-hidden="true">+</span> Code Baru
+            </Link>
+            {maintenance && (
+              <div className="notice" style={{ marginTop: 16, borderRadius: 10 }}>
+                🔧 Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
+              </div>
+            )}
+          </div>
+          <div className="code-window enter enter-1" aria-hidden="true">
+            <div className="cw-head">
+              <span className="cw-dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="cw-tab">main.py</span>
+              <span className="cw-lang">Python</span>
             </div>
-            <div className="stat">
-              <span className="stat-num">{stats.totalViews}</span>
-              <span className="stat-lbl">Dilihat</span>
-            </div>
-            <div className="stat">
-              <span className="stat-num">{stats.totalLikes}</span>
-              <span className="stat-lbl">Disukai</span>
-            </div>
-            <div className="stat">
-              <span className="stat-num">{stats.totalExecutions}</span>
-              <span className="stat-lbl">Kali dijalankan</span>
+            <pre className="cw-body">
+              <code>
+                <span className="tk-com"># Tekan ▶ Jalankan, hasilnya langsung tampil</span>
+                {"\n"}
+                nama = <span className="tk-str">"Dunia"</span>
+                {"\n"}
+                <span className="tk-fn">print</span>(<span className="tk-str">{'f"Halo, {nama}!"'}</span>)
+                {"\n\n"}
+                <span className="tk-kw">for</span> i <span className="tk-kw">in</span>{" "}
+                <span className="tk-fn">range</span>(<span className="tk-num">1</span>,{" "}
+                <span className="tk-num">4</span>):
+                {"\n    "}
+                <span className="tk-fn">print</span>(<span className="tk-str">"Angka"</span>, i)
+              </code>
+            </pre>
+            <div className="cw-out">
+              <span className="cw-out-lbl">Hasil</span>
+              <span className="cw-out-text">Halo, Dunia!</span>
             </div>
           </div>
-        )}
-        {stats?.maintenance && (
-          <div className="notice" style={{ marginTop: 12, borderRadius: 10 }}>
-            🔧 Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
-          </div>
-        )}
+        </div>
       </section>
+
+      <div className="chips-block enter enter-1">
+        <span className="kicker">Bisa dijalankan langsung</span>
+        <div className="lang-chips">
+          {LANGUAGES.filter((l) => l.runnable).map((l) => (
+            <button
+              key={l.id}
+              className={`chip ${lang === l.id ? "active" : ""}`}
+              onClick={() => {
+                setLang(lang === l.id ? "" : l.id);
+                setPage(1);
+              }}
+              aria-pressed={lang === l.id}
+              title={`Filter daftar: ${l.name}`}
+            >
+              <span className="chip-ic" style={{ background: l.color }} aria-hidden="true">
+                {l.icon}
+              </span>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="list-head enter enter-2">
+        <span className="kicker">Jelajahi Code</span>
+        <h2 className="section-title">Code publik dari komunitas</h2>
+      </div>
 
       <div className="toolbar-row enter enter-1">
         <input
@@ -216,13 +256,13 @@ function DaftarIsi() {
 
       <div className="tabs enter enter-2" role="tablist">
         <button className={tab === "trending" ? "active" : ""} onClick={() => { setTab("trending"); setPage(1); }}>
-          🔥 Trending
+          <span className="ic" aria-hidden="true">🔥</span> Trending
         </button>
         <button className={tab === "terbaru" ? "active" : ""} onClick={() => { setTab("terbaru"); setPage(1); }}>
-          🕒 Terbaru
+          <span className="ic" aria-hidden="true">🕒</span> Terbaru
         </button>
         <button className={tab === "mine" ? "active" : ""} onClick={() => { setTab("mine"); setPage(1); }}>
-          👤 Coding saya
+          <span className="ic" aria-hidden="true">👤</span> Coding saya
         </button>
       </div>
 
@@ -233,7 +273,9 @@ function DaftarIsi() {
           {tab === "mine" ? (
             <>
               <p>Belum ada Code yang kamu buat.</p>
-              <Link href="/bahasa" className="btn btn-primary">+ Buat Code Pertama</Link>
+              <Link href="/bahasa" className="btn btn-primary">
+                <span className="ic" aria-hidden="true">+</span> Buat Code Pertama
+              </Link>
             </>
           ) : (
             <p>Tidak ada code yang cocok dengan pencarian.</p>
@@ -261,7 +303,10 @@ function DaftarIsi() {
                   {row.isExample && <span className="badge badge-example">Contoh bawaan</span>}{" "}
                   {row.mine && <span className="badge">Punya saya</span>}{" "}
                   {tab === "mine" && row.visibility !== "public" && (
-                    <span className="badge">{row.visibility === "private" ? "🔒 Privat" : "🔗 Unlisted"}</span>
+                    <span className="badge">
+                      <span className="ic" aria-hidden="true">{row.visibility === "private" ? "🔒" : "🔗"}</span>
+                      {row.visibility === "private" ? "Privat" : "Unlisted"}
+                    </span>
                   )}
                   <br />
                   <span className="meta">
@@ -269,14 +314,18 @@ function DaftarIsi() {
                   </span>
                 </span>
                 <span className="nums">
-                  <span title="Dilihat">👁 {row.views}</span>
+                  <span className="num" title="Dilihat">
+                    <span className="ic" aria-hidden="true">👁</span>
+                    {row.views}
+                  </span>
                   <button
                     className={`like-btn ${row.liked ? "liked" : ""}`}
                     onClick={(e) => like(e, row)}
                     title="Suka"
                     aria-label="Suka"
                   >
-                    {row.liked ? "❤️" : "🤍"} {row.likes}
+                    <span className="ic" aria-hidden="true">{row.liked ? "❤️" : "🤍"}</span>
+                    {row.likes}
                   </button>
                 </span>
               </a>
@@ -284,13 +333,13 @@ function DaftarIsi() {
           })}
           <div className="pagination">
             <button className="btn btn-small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              ← Sebelumnya
+              <span className="ic" aria-hidden="true">←</span> Sebelumnya
             </button>
             <span className="page-info">
               Halaman {page} dari {pages} · {total} code
             </span>
             <button className="btn btn-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-              Berikutnya →
+              Berikutnya <span className="ic" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
@@ -299,16 +348,18 @@ function DaftarIsi() {
       {likePrompt && (
         <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h3>❤️ Masuk untuk menyukai</h3>
+            <h3>
+              <span className="ic" aria-hidden="true">❤️</span> Masuk untuk menyukai
+            </h3>
             <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
             <div className="modal-actions">
               <Link
                 href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/")}`}
-                className="btn btn-primary"
+                className="btn btn-primary btn-lg"
               >
                 Masuk
               </Link>
-              <button className="btn" onClick={() => setLikePrompt(false)}>
+              <button className="btn btn-lg" onClick={() => setLikePrompt(false)}>
                 Nanti saja
               </button>
             </div>

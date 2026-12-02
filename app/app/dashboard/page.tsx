@@ -63,8 +63,14 @@ export default function DashboardPage() {
               <span className="meta">{new Date(p.updatedAt).toLocaleDateString("id-ID")} · {p.visibility}</span>
             </span>
             <span className="nums">
-              <span>👁 {p.views}</span>
-              <span>❤️ {p.likes}</span>
+              <span className="num">
+                <span className="ic" aria-hidden="true">👁</span>
+                {p.views}
+              </span>
+              <span className="num">
+                <span className="ic" aria-hidden="true">❤️</span>
+                {p.likes}
+              </span>
             </span>
           </Link>
         ))

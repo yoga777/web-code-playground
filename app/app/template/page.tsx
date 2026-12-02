@@ -35,7 +35,7 @@ export default function TemplatePage() {
           return (
             <div className="card" key={t.id}>
               <h3>
-                {def?.icon} {t.name}
+                <span className="ic" aria-hidden="true">{def?.icon}</span> {t.name}
               </h3>
               <p>{t.desc}</p>
               <p>

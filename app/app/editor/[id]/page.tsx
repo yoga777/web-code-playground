@@ -23,7 +23,9 @@ export default function EditorPage() {
       <main className="wrap">
         <div className="empty">
           <p>❌ {error}</p>
-          <a href="/" className="btn">← Kembali ke daftar</a>
+          <a href="/" className="btn">
+            <span className="ic" aria-hidden="true">←</span> Kembali ke daftar
+          </a>
         </div>
       </main>
     );

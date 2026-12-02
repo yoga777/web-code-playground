@@ -74,7 +74,7 @@ export default function AdminPage() {
               checked={l.enabled}
               onChange={(e) => patch({ languageId: l.id, enabled: e.target.checked })}
             />
-            {l.icon} {l.name}
+            <span className="ic" aria-hidden="true">{l.icon}</span> {l.name}
             <span className="badge">{l.runnable ? "Bisa dijalankan" : "Mode editor"}</span>
           </label>
         ))}
@@ -103,7 +103,16 @@ export default function AdminPage() {
             <br />
             <span className="meta">oleh {p.ownerName} · {p.language} · {p.visibility}</span>
           </span>
-          <span className="nums"><span>👁 {p.views}</span><span>❤️ {p.likes}</span></span>
+          <span className="nums">
+            <span className="num">
+              <span className="ic" aria-hidden="true">👁</span>
+              {p.views}
+            </span>
+            <span className="num">
+              <span className="ic" aria-hidden="true">❤️</span>
+              {p.likes}
+            </span>
+          </span>
         </Link>
       ))}
     </main>

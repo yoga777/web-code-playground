@@ -88,7 +88,15 @@ export default function Header() {
               aria-label={theme.mode === "gelap" ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
               title={theme.mode === "gelap" ? "Tema gelap — klik untuk terang" : "Tema terang — klik untuk gelap"}
             >
-              {theme.mode === "gelap" ? "🌙 Gelap" : "☀️ Terang"}
+              {theme.mode === "gelap" ? (
+                <>
+                  <span className="ic" aria-hidden="true">🌙</span> Gelap
+                </>
+              ) : (
+                <>
+                  <span className="ic" aria-hidden="true">☀️</span> Terang
+                </>
+              )}
             </button>
           )}
           {loggedIn ? (

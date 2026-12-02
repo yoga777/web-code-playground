@@ -383,23 +383,25 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
           </>
         )}
         <button className="btn btn-small" onClick={toggleLike} aria-label="Suka">
-          {liked ? "❤️" : "🤍"} {likes}
+          <span className="ic" aria-hidden="true">{liked ? "❤️" : "🤍"}</span> {likes}
         </button>
       </div>
 
       {likePrompt && (
         <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h3>❤️ Masuk untuk menyukai</h3>
+            <h3>
+              <span className="ic" aria-hidden="true">❤️</span> Masuk untuk menyukai
+            </h3>
             <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
             <div className="modal-actions">
               <Link
                 href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`}
-                className="btn btn-primary"
+                className="btn btn-primary btn-lg"
               >
                 Masuk
               </Link>
-              <button className="btn" onClick={() => setLikePrompt(false)}>
+              <button className="btn btn-lg" onClick={() => setLikePrompt(false)}>
                 Nanti saja
               </button>
             </div>
@@ -409,18 +411,18 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
       <div className="editor-topbar" style={{ borderTop: "none", paddingTop: 0 }}>
         <button className="btn btn-run" onClick={jalankan} disabled={!runnable || running}>
-          ▶ {running ? "Berjalan…" : "Jalankan"}
+          <span className="ic" aria-hidden="true">▶</span> {running ? "Berjalan…" : "Jalankan"}
         </button>
         {!readOnly && (
           <button className="btn" onClick={() => saveNow()}>
-            💾 Simpan
+            <span className="ic" aria-hidden="true">💾</span> Simpan
           </button>
         )}
         <Link href="/template" className="btn">
-          📚 Template
+          <span className="ic" aria-hidden="true">📚</span> Template
         </Link>
         <button className="btn" onClick={bagikan}>
-          🔗 Bagikan
+          <span className="ic" aria-hidden="true">🔗</span> Bagikan
         </button>
         <label style={{ fontSize: 13, color: "var(--muted)" }}>
           Tema editor{" "}
@@ -443,7 +445,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         </label>
         <details style={{ position: "relative" }}>
           <summary className="btn" style={{ listStyle: "none" }}>
-            Lainnya ▾
+            Lainnya <span className="ic" aria-hidden="true">▾</span>
           </summary>
           <div
             style={{
@@ -453,14 +455,14 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
             }}
           >
             <button className="btn" onClick={duplikat}>
-              ⧉ Duplikat / Fork
+              <span className="ic" aria-hidden="true">⧉</span> Duplikat / Fork
             </button>
             <Link href={`/p/${project.slug}`} className="btn">
-              🌍 Buka halaman publik
+              <span className="ic" aria-hidden="true">🌍</span> Buka halaman publik
             </Link>
             {!readOnly && (
               <button className="btn btn-danger" onClick={hapus}>
-                🗑️ Hapus project
+                <span className="ic" aria-hidden="true">🗑️</span> Hapus project
               </button>
             )}
           </div>
@@ -513,8 +515,16 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         <div className="output-pane">
           <div className="output-head">
             Hasil
-            <span style={{ marginLeft: "auto", fontWeight: 400, color: "var(--muted)", fontSize: 13 }}>
-              👁 {project.views} · ❤️ {likes}
+            <span className="num-group" style={{ marginLeft: "auto", fontWeight: 400, color: "var(--muted)", fontSize: 13 }}>
+              <span className="num">
+                <span className="ic" aria-hidden="true">👁</span>
+                {project.views}
+              </span>
+              ·
+              <span className="num">
+                <span className="ic" aria-hidden="true">❤️</span>
+                {likes}
+              </span>
             </span>
           </div>
           <div className="output-body">
