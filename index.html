@@ -179,6 +179,59 @@
       .searchrow input{flex:1;min-width:200px}
       .empty-box{border:1px dashed var(--line);border-radius:var(--radius);padding:2rem 1.2rem;text-align:center;color:var(--muted);background:var(--surface);line-height:1.7}
 
+      /* ===== List-first (daftar code) ===== */
+      .list-hero{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+      .list-hero>div{flex:1;min-width:240px}
+      .btn-new{font-size:1rem;font-weight:800;padding:.65rem 1.3rem;border-radius:12px;white-space:nowrap}
+      .list-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
+      .list-controls input{flex:1;min-width:200px}
+      .list-controls select{font-weight:600}
+      .list-tabs{display:flex;gap:.35rem;border-bottom:2px solid var(--line);margin-bottom:.4rem;flex-wrap:wrap}
+      .ltab{border:0;background:transparent;border-radius:10px 10px 0 0;padding:.6rem 1.1rem;font-weight:800;color:var(--muted);min-height:2.75rem}
+      .ltab[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+      .code-row{display:flex;gap:.9rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem;margin-top:.7rem;cursor:pointer;text-align:left;width:100%}
+      .code-row:hover{border-color:var(--accent)}
+      .lang-ico{flex:0 0 auto;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.92rem;color:#fff}
+      .lang-ico.lg{width:58px;height:58px;font-size:1rem}
+      .row-main{flex:1;min-width:0}
+      .row-title{font-weight:800;font-size:1.02rem;color:var(--accent);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .code-row:hover .row-title{text-decoration:underline}
+      .row-stats{display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:.3rem;align-items:center}
+      .row-stats .stat{display:inline-flex;align-items:center;gap:.35rem}
+      .row-stats svg{width:16px;height:16px;flex:0 0 auto}
+      .row-side{text-align:right;color:var(--muted);font-size:.85rem;flex:0 0 auto;line-height:1.55}
+      .row-side .row-author{font-weight:700;color:var(--ink)}
+      .pager{display:flex;gap:.4rem;justify-content:center;align-items:center;margin-top:1.3rem;flex-wrap:wrap}
+      .pager button{min-width:2.6rem;font-weight:700}
+      .pager button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+      .pager .p-info{color:var(--muted);font-size:.85rem;margin:0 .4rem}
+      @media (max-width:640px){
+        .code-row{flex-wrap:wrap}
+        .row-side{text-align:left;width:100%;padding-left:calc(52px + .9rem)}
+        .row-title{white-space:normal}
+        .btn-new{width:100%}
+      }
+
+      /* ===== Pemilih bahasa ===== */
+      .pick-group{font-size:1.05rem;margin:1.4rem 0 .7rem}
+      .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.8rem}
+      .pick-btn{display:flex;gap:.8rem;align-items:center;text-align:left;padding:.9rem;border-radius:var(--radius);background:var(--surface)}
+      .pick-btn .pick-name{font-weight:800;display:block}
+      .pick-btn .pick-note{font-size:.8rem;color:var(--muted);display:block;line-height:1.45;margin-top:.15rem}
+
+      /* ===== Editor topbar ===== */
+      .editor-topbar{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+      .back-btn{font-size:1.25rem;font-weight:800;width:2.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+      .editor-topbar #projectName{flex:1;min-width:150px;font-weight:800;font-size:1rem;border-color:transparent;background:transparent}
+      .editor-topbar #projectName:hover,.editor-topbar #projectName:focus{background:var(--surface);border-color:var(--line)}
+      .pub-toggle{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:.9rem;cursor:pointer;padding:.3rem 0}
+      .pub-toggle input{position:absolute;opacity:0;width:0;height:0}
+      .switch-track{width:46px;height:26px;border-radius:999px;background:var(--chip);border:1px solid var(--line);position:relative;transition:background .2s;flex:0 0 auto}
+      .switch-track::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
+      .pub-toggle input:checked + .switch-track{background:var(--accent);border-color:var(--accent)}
+      .pub-toggle input:checked + .switch-track::after{left:22px}
+      .pub-toggle input:focus-visible + .switch-track{outline:2px solid var(--accent);outline-offset:2px}
+
       /* ===== Modal & toast ===== */
       .modal-back{position:fixed;inset:0;background:rgba(10,16,30,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}
       .modal-back.open{display:flex}
@@ -198,7 +251,7 @@
   <body>
     <nav class="topnav" aria-label="Navigasi utama">
       <span class="brand"><span class="mark">&lt;/&gt;</span> Code Playground</span>
-      <button class="navbtn" data-nav="playground" aria-current="page">Playground</button>
+      <button class="navbtn" data-nav="list" aria-current="page">Daftar Code</button>
       <button class="navbtn" data-nav="templates">Template</button>
       <button class="navbtn" data-nav="projects">Project Saya</button>
       <span class="spacer"></span>
@@ -207,8 +260,75 @@
     </nav>
 
     <main>
-      <!-- ================= PLAYGROUND ================= -->
-      <section class="view active" id="view-playground">
+      <!-- ================= DAFTAR CODE (halaman pertama) ================= -->
+      <section class="view active" id="view-list">
+        <div class="scroll-page"><div class="page-wrap">
+          <div class="list-hero">
+            <div>
+              <h1>Jelajahi Code Playground</h1>
+              <p class="sub">Pilih code yang sudah jadi untuk dibuka di editor — jalankan, ubah sesukamu, simpan sebagai milikmu. Atau buat code baru dari nol. Tanpa login, semua gratis.</p>
+            </div>
+            <button class="btn-accent btn-new" id="newCodeBtn">+ Code Baru</button>
+          </div>
+          <div class="list-controls">
+            <input type="search" id="listSearch" placeholder="Tulis kata kunci di sini" aria-label="Cari code berdasarkan kata kunci" />
+            <select id="listLang" aria-label="Filter bahasa">
+              <option value="all">Semua bahasa</option>
+            </select>
+          </div>
+          <div class="list-tabs" role="tablist" aria-label="Filter daftar code">
+            <button class="ltab" data-ltab="trending" role="tab" aria-selected="true">Trending</button>
+            <button class="ltab" data-ltab="terbaru" role="tab" aria-selected="false">Terbaru</button>
+            <button class="ltab" data-ltab="saya" role="tab" aria-selected="false">Coding saya</button>
+          </div>
+          <div id="listRows"></div>
+          <div class="empty-box" id="listEmptyMine" style="display:none">
+            <strong style="font-size:1.05rem;color:var(--ink)">Belum ada Code yang kamu buat</strong><br />
+            Code yang kamu simpan dari editor akan muncul di sini, tersimpan di browser ini.<br />
+            <button class="btn-accent" id="emptyStartBtn" style="margin-top:.8rem">+ Mulai Buat Code</button>
+          </div>
+          <div class="empty-box" id="listEmptySearch" style="display:none">Tidak ada code yang cocok dengan pencarian / filter ini. Coba kata kunci atau bahasa lain.</div>
+          <div class="pager" id="listPager"></div>
+        </div></div>
+      </section>
+
+      <!-- ================= PEMILIH BAHASA ================= -->
+      <section class="view" id="view-picker">
+        <div class="scroll-page"><div class="page-wrap">
+          <button class="btn-ghost" id="pickerBack" style="font-weight:800;color:var(--accent);padding-left:0">← Kembali ke daftar</button>
+          <h1>Pilih bahasa pemrogramanmu untuk memulai</h1>
+          <p class="sub">Klik satu bahasa — editor langsung terbuka dengan contoh awal yang siap dijalankan atau diubah. Tidak perlu login.</p>
+          <h2 class="pick-group">Paling populer</h2>
+          <div class="pick-grid">
+            <button class="pick-btn" data-pick="web"><span class="lang-ico lg" style="background:#c2410c">&lt;/&gt;</span><span><span class="pick-name">Website</span><span class="pick-note">HTML · CSS · JavaScript — hasil langsung tampil di pratinjau</span></span></button>
+            <button class="pick-btn" data-pick="c"><span class="lang-ico lg" style="background:#00599c">C</span><span><span class="pick-name">C</span><span class="pick-note">Bahasa dasar pemrograman — mode editor</span></span></button>
+            <button class="pick-btn" data-pick="cpp"><span class="lang-ico lg" style="background:#1e5aa8">C++</span><span><span class="pick-name">C++</span><span class="pick-note">Lanjutan dari C dengan class &amp; STL — mode editor</span></span></button>
+          </div>
+          <h2 class="pick-group">Lainnya</h2>
+          <div class="pick-grid">
+            <button class="pick-btn" data-pick="javascript"><span class="lang-ico lg" style="background:#eab308;color:#1c1917">JS</span><span><span class="pick-name">JavaScript</span><span class="pick-note">Bisa dijalankan — hasil tampil di konsol</span></span></button>
+            <button class="pick-btn" data-pick="typescript"><span class="lang-ico lg" style="background:#1d6fb8">TS</span><span><span class="pick-name">TypeScript</span><span class="pick-note">Bisa dijalankan — JavaScript dengan tipe data</span></span></button>
+            <button class="pick-btn" data-pick="python"><span class="lang-ico lg" style="background:#306998">Py</span><span><span class="pick-name">Python</span><span class="pick-note">Bisa dijalankan penuh di browser, termasuk input()</span></span></button>
+            <button class="pick-btn" data-pick="sql"><span class="lang-ico lg" style="background:#475569">SQL</span><span><span class="pick-name">SQL</span><span class="pick-note">Bisa dijalankan — query di database contoh SQLite</span></span></button>
+            <button class="pick-btn" data-pick="json"><span class="lang-ico lg" style="background:#0f766e">{ }</span><span><span class="pick-name">JSON</span><span class="pick-note">Validator — cek &amp; rapikan data JSON</span></span></button>
+            <button class="pick-btn" data-pick="php"><span class="lang-ico lg" style="background:#4f5b93">php</span><span><span class="pick-name">PHP</span><span class="pick-note">Mode editor — butuh server PHP untuk menjalankan</span></span></button>
+            <button class="pick-btn" data-pick="java"><span class="lang-ico lg" style="background:#a93226">Java</span><span><span class="pick-name">Java</span><span class="pick-note">Mode editor — butuh JDK untuk menjalankan</span></span></button>
+            <button class="pick-btn" data-pick="go"><span class="lang-ico lg" style="background:#007d9c">Go</span><span><span class="pick-name">Go</span><span class="pick-note">Mode editor — butuh Go toolchain untuk menjalankan</span></span></button>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ================= PLAYGROUND (EDITOR) ================= -->
+      <section class="view" id="view-playground">
+        <div class="editor-topbar">
+          <button class="back-btn" id="backBtn" title="Kembali ke daftar code" aria-label="Kembali ke daftar code">←</button>
+          <input type="text" id="projectName" value="Project Tanpa Judul" aria-label="Judul playground" />
+          <label class="pub-toggle">
+            <span id="pubLabel">Publik</span>
+            <input type="checkbox" id="pubToggle" checked aria-label="Jadikan playground ini publik" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
         <div class="guide" id="guideBox">
           <span class="g-title">Mulai dalam 3 langkah:</span>
           <ol>
@@ -273,7 +393,6 @@
               <div class="filetabs" id="fileTabs" role="tablist" aria-label="File project"></div>
               <button class="addfile" id="addFileBtn" title="Tambah file baru">＋ File</button>
               <span style="flex:1"></span>
-              <input type="text" id="projectName" value="Project Tanpa Judul" aria-label="Nama project" style="min-height:2.25rem;max-width:210px;font-weight:700" />
             </div>
             <div class="editor-holder"><textarea id="codeArea" aria-label="Editor kode"></textarea></div>
             <div class="stdin-row" id="stdinRow">
@@ -545,6 +664,168 @@
       { id:'sql', name:'SQL — Laporan Penjualan', lang:'sql', cat:'SQL', desc:'Query JOIN, GROUP BY, dan agregasi di atas database contoh (siswa, produk, pesanan) yang sudah terisi data.', starter:'sql' }
     ];
 
+    /* ================= Katalog daftar (halaman pertama) =================
+       Item bawaan = template/contoh di atas, diberi metadata tampilan
+       (pembuat, tanggal, dilihat, suka) agar daftar terasa seperti
+       direktori playground. Project user tampil di tab "Coding saya". */
+    var LANG_ICON = {
+      web:        { t: '</>', bg: '#c2410c', fg: '#ffffff' },
+      javascript: { t: 'JS',  bg: '#eab308', fg: '#1c1917' },
+      typescript: { t: 'TS',  bg: '#1d6fb8', fg: '#ffffff' },
+      python:     { t: 'Py',  bg: '#306998', fg: '#ffffff' },
+      sql:        { t: 'SQL', bg: '#475569', fg: '#ffffff' },
+      json:       { t: '{ }', bg: '#0f766e', fg: '#ffffff' },
+      php:        { t: 'php', bg: '#4f5b93', fg: '#ffffff' },
+      java:       { t: 'Java', bg: '#a93226', fg: '#ffffff' },
+      c:          { t: 'C',   bg: '#00599c', fg: '#ffffff' },
+      cpp:        { t: 'C++', bg: '#1e5aa8', fg: '#ffffff' },
+      go:         { t: 'Go',  bg: '#007d9c', fg: '#ffffff' }
+    };
+    var CATALOG_META = {
+      'html-starter': { author: 'Rani Prameswari', date: '2026-11-18T09:15:00', views: 12840, likes: 842 },
+      'css-animation': { author: 'Bima Aditya', date: '2026-11-25T14:02:00', views: 15230, likes: 1104 },
+      'javascript':   { author: 'Sinta Maharani', date: '2026-11-12T08:40:00', views: 9875, likes: 623 },
+      'react':        { author: 'Dimas Prasetyo', date: '2026-11-28T19:22:00', views: 17420, likes: 1318 },
+      'vue':          { author: 'Ayu Lestari', date: '2026-11-21T11:05:00', views: 11064, likes: 759 },
+      'python':       { author: 'Rizky Ramadhan', date: '2026-11-30T07:48:00', views: 13987, likes: 906 },
+      'php':          { author: 'Dewi Anggraini', date: '2026-11-08T15:37:00', views: 6542, likes: 388 },
+      'algorithm':    { author: 'Fajar Nugroho', date: '2026-11-15T20:14:00', views: 8931, likes: 574 },
+      'sql':          { author: 'Putri Ayuningtyas', date: '2026-11-27T10:29:00', views: 7654, likes: 441 }
+    };
+    var CATALOG_EXTRA = [
+      { id: 'ts-starter', name: 'TypeScript — Data & Predikat Siswa', lang: 'typescript', cat: 'TypeScript', desc: 'Contoh TypeScript dengan interface dan fungsi bertipe, diterjemahkan lalu dijalankan di konsol.', starter: 'typescript', author: 'Galih Permana', date: '2026-12-01T09:03:00', views: 4210, likes: 267 },
+      { id: 'json-starter', name: 'JSON — Cek & Rapikan Data', lang: 'json', cat: 'JSON', desc: 'Data JSON contoh untuk dicoba divalidasi dan dirapikan dengan validator bawaan.', starter: 'json', author: 'Nadia Safitri', date: '2026-11-22T13:51:00', views: 3120, likes: 154 },
+      { id: 'c-starter', name: 'C — Predikat Nilai Siswa', lang: 'c', cat: 'C', desc: 'Program C dasar: array, perulangan, dan fungsi predikat. Mode editor untuk belajar struktur C.', starter: 'c', author: 'Andi Kurniawan', date: '2026-11-10T08:12:00', views: 5874, likes: 342 },
+      { id: 'cpp-starter', name: 'C++ — Predikat Nilai Siswa', lang: 'cpp', cat: 'C++', desc: 'Program C++ dengan vector dan string. Mode editor untuk belajar C++ modern dasar.', starter: 'cpp', author: 'Mega Wulandari', date: '2026-11-19T16:44:00', views: 6102, likes: 371 },
+      { id: 'java-starter', name: 'Java — Predikat Nilai Siswa', lang: 'java', cat: 'Java', desc: 'Program Java dasar dengan class Main dan method statis. Mode editor.', starter: 'java', author: 'Bagus Setiawan', date: '2026-11-05T09:58:00', views: 5487, likes: 298 },
+      { id: 'go-starter', name: 'Go — Predikat Nilai Siswa', lang: 'go', cat: 'Go', desc: 'Program Go ringkas dengan slice dan fmt.Printf. Mode editor.', starter: 'go', author: 'Tania Kusuma', date: '2026-11-24T12:20:00', views: 3954, likes: 213 }
+    ];
+    var CATALOG = TEMPLATES.map(function(t){
+      var m = CATALOG_META[t.id] || { author: 'Tim Playground', date: '2026-11-01T09:00:00', views: 1000, likes: 50 };
+      var item = {}; for (var k in t) item[k] = t[k];
+      item.author = m.author; item.date = m.date; item.views = m.views; item.likes = m.likes;
+      return item;
+    }).concat(CATALOG_EXTRA);
+
+    var EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var HEART_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    function fmtNum(n){ return Number(n || 0).toLocaleString('id-ID'); }
+    function fmtDateTime(iso){
+      var d = new Date(iso);
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
+        String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function langIcoHtml(lang, lg){
+      var ic = LANG_ICON[lang] || { t: '?', bg: '#475569', fg: '#ffffff' };
+      return '<span class="lang-ico' + (lg ? ' lg' : '') + '" style="background:' + ic.bg + ';color:' + ic.fg + '">' + esc(ic.t) + '</span>';
+    }
+    function catalogFiles(item){ return item.files || STARTERS[item.starter || item.lang]; }
+
+    function listSourceItems(){
+      if (listState.tab === 'saya') {
+        return loadProjects().map(function(p){
+          return { mine: true, id: p.id, name: p.name, lang: p.lang, author: 'Kamu', date: p.updatedAt,
+                   filesCount: p.files.length, project: p };
+        });
+      }
+      var items = CATALOG.slice();
+      if (listState.tab === 'trending') items.sort(function(a, b){ return (b.likes * 1000 + b.views) - (a.likes * 1000 + a.views); });
+      else items.sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
+      return items;
+    }
+    function renderList(){
+      document.querySelectorAll('[data-ltab]').forEach(function(b){
+        b.setAttribute('aria-selected', b.getAttribute('data-ltab') === listState.tab ? 'true' : 'false');
+      });
+      var q = listState.query.toLowerCase();
+      var items = listSourceItems().filter(function(it){
+        if (listState.lang !== 'all' && it.lang !== listState.lang) return false;
+        if (!q) return true;
+        return it.name.toLowerCase().indexOf(q) >= 0 ||
+          (it.author || '').toLowerCase().indexOf(q) >= 0 ||
+          (LANGS[it.lang] && LANGS[it.lang].label.toLowerCase().indexOf(q) >= 0);
+      });
+      var totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+      if (listState.page > totalPages) listState.page = totalPages;
+      var start = (listState.page - 1) * PAGE_SIZE;
+      var pageItems = items.slice(start, start + PAGE_SIZE);
+
+      var box = $('listRows'); box.innerHTML = '';
+      $('listEmptyMine').style.display = (listState.tab === 'saya' && !loadProjects().length) ? 'block' : 'none';
+      $('listEmptySearch').style.display = (!pageItems.length && !(listState.tab === 'saya' && !loadProjects().length)) ? 'block' : 'none';
+
+      pageItems.forEach(function(it){
+        var row = document.createElement('div');
+        row.className = 'code-row'; row.setAttribute('role', 'button'); row.tabIndex = 0;
+        row.setAttribute('aria-label', 'Buka code: ' + it.name);
+        var stats = '';
+        if (it.mine) {
+          stats = '<span class="stat">' + it.filesCount + ' file · tersimpan di browser ini</span>' +
+                  '<span class="tag">' + esc(LANGS[it.lang] ? LANGS[it.lang].label : it.lang) + '</span>';
+        } else {
+          stats = '<span class="stat">' + EYE_SVG + ' ' + fmtNum(it.views) + ' dilihat</span>' +
+                  '<span class="stat">' + HEART_SVG + ' ' + fmtNum(it.likes) + ' suka</span>' +
+                  '<span class="tag">' + esc(LANGS[it.lang] ? LANGS[it.lang].label : it.lang) + '</span>' +
+                  (LANGS[it.lang] && LANGS[it.lang].runnable ? '<span class="tag run">Bisa dijalankan</span>' : '<span class="tag edit">Mode editor</span>');
+        }
+        row.innerHTML = langIcoHtml(it.lang) +
+          '<div class="row-main"><span class="row-title">' + esc(it.name) + '</span>' +
+          '<div class="row-stats">' + stats + '</div></div>' +
+          '<div class="row-side"><div class="row-author">' + esc(it.author) + '</div><div>' + fmtDateTime(it.date) + '</div></div>';
+        function open(){
+          if (it.mine) openProject(it.project);
+          else openCatalogItem(it);
+        }
+        row.addEventListener('click', open);
+        row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        box.appendChild(row);
+      });
+
+      var pager = $('listPager'); pager.innerHTML = '';
+      if (totalPages > 1) {
+        var prev = document.createElement('button'); prev.textContent = '← Sebelumnya'; prev.disabled = listState.page <= 1;
+        prev.addEventListener('click', function(){ listState.page--; renderList(); });
+        pager.appendChild(prev);
+        for (var pg = 1; pg <= totalPages; pg++) {
+          (function(pg){
+            var b = document.createElement('button'); b.textContent = pg;
+            if (pg === listState.page) b.setAttribute('aria-current', 'page');
+            b.addEventListener('click', function(){ listState.page = pg; renderList(); });
+            pager.appendChild(b);
+          })(pg);
+        }
+        var info = document.createElement('span'); info.className = 'p-info';
+        info.textContent = 'Halaman ' + listState.page + ' dari ' + totalPages + ' · ' + items.length + ' code';
+        pager.appendChild(info);
+        var next = document.createElement('button'); next.textContent = 'Berikutnya →'; next.disabled = listState.page >= totalPages;
+        next.addEventListener('click', function(){ listState.page++; renderList(); });
+        pager.appendChild(next);
+      }
+    }
+    function openCatalogItem(item){
+      saveDraft();
+      state.lang = item.lang; state.projectId = null;
+      state.projectName = item.name; $('projectName').value = item.name;
+      state.files = cloneFiles(catalogFiles(item)); state.active = 0;
+      state.public = true; syncPubToggle();
+      $('langSelect').value = item.lang;
+      $('stdinBox').value = item.stdin || defaultStdin(item.lang);
+      onLangUi(); loadIntoEditor(); saveDraft(); showView('playground'); runCode();
+      toast('"' + item.name + '" dibuka di editor — ubah sesukamu, lalu Simpan jadi milikmu.');
+    }
+    function startNewWithLang(lang){
+      saveDraft();
+      state.lang = lang; state.projectId = null;
+      state.projectName = 'Project Tanpa Judul'; $('projectName').value = state.projectName;
+      state.files = cloneFiles(STARTERS[lang]); state.active = 0;
+      state.public = true; syncPubToggle();
+      $('langSelect').value = lang;
+      $('stdinBox').value = defaultStdin(lang);
+      onLangUi(); loadIntoEditor(); saveDraft(); showView('playground');
+      if (lang === 'web') runCode();
+      toast('Project ' + LANGS[lang].label + ' baru dibuat — selamat ngoding!');
+    }
+
     /* ================= State ================= */
     function $(id){ return document.getElementById(id); }
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -556,8 +837,11 @@
       projectName: 'Project Tanpa Judul',
       files: cloneFiles(STARTERS.web),
       active: 0,
-      stdin: ''
+      stdin: '',
+      public: true
     };
+    var listState = { tab: 'trending', query: '', lang: 'all', page: 1 };
+    var PAGE_SIZE = 10;
     var editor = null;
     var running = false;
     var pyWorker = null;
@@ -608,13 +892,14 @@
 
     /* ================= Navigation ================= */
     function showView(name){
-      ['playground','templates','projects'].forEach(function(v){
+      ['list','picker','playground','templates','projects'].forEach(function(v){
         $('view-' + v).classList.toggle('active', v === name);
       });
       document.querySelectorAll('[data-nav]').forEach(function(b){
         if (b.classList.contains('navbtn')) b.setAttribute('aria-current', b.getAttribute('data-nav') === name ? 'page' : 'false');
       });
       if (name === 'projects') renderProjects();
+      if (name === 'list') renderList();
       if (editor && name === 'playground') setTimeout(function(){ editor.refresh(); }, 50);
       window.scrollTo(0, 0);
     }
@@ -622,6 +907,38 @@
       b.addEventListener('click', function(){ showView(b.getAttribute('data-nav')); });
     });
     $('templateBtn').addEventListener('click', function(){ showView('templates'); });
+
+    /* ================= Daftar & pemilih bahasa (alur list-first) ================= */
+    (function buildListLang(){
+      var sel = $('listLang');
+      Object.keys(LANGS).forEach(function(k){
+        var o = document.createElement('option'); o.value = k; o.textContent = LANGS[k].label;
+        sel.appendChild(o);
+      });
+    })();
+    $('listSearch').addEventListener('input', function(){ listState.query = this.value; listState.page = 1; renderList(); });
+    $('listLang').addEventListener('change', function(){ listState.lang = this.value; listState.page = 1; renderList(); });
+    document.querySelectorAll('[data-ltab]').forEach(function(b){
+      b.addEventListener('click', function(){ listState.tab = b.getAttribute('data-ltab'); listState.page = 1; renderList(); });
+    });
+    $('newCodeBtn').addEventListener('click', function(){ showView('picker'); });
+    $('emptyStartBtn').addEventListener('click', function(){ showView('picker'); });
+    $('pickerBack').addEventListener('click', function(){ showView('list'); });
+    document.querySelectorAll('[data-pick]').forEach(function(b){
+      b.addEventListener('click', function(){ startNewWithLang(b.getAttribute('data-pick')); });
+    });
+    $('backBtn').addEventListener('click', function(){ saveDraft(); showView('list'); });
+
+    /* ================= Toggle Publik ================= */
+    function syncPubToggle(){
+      $('pubToggle').checked = !!state.public;
+      $('pubLabel').textContent = state.public ? 'Publik' : 'Privat';
+    }
+    $('pubToggle').addEventListener('change', function(){
+      state.public = this.checked; syncPubToggle(); scheduleAutosave();
+      toast(state.public ? 'Playground ini Publik — siapa saja yang punya tautan bagikan bisa membukanya.'
+                          : 'Playground ini Privat — tautan bagikan lama sebaiknya tidak disebar lagi.');
+    });
 
     /* ================= Guide ================= */
     if (localStorage.getItem(LS_GUIDE) === '1') $('guideBox').style.display = 'none';
@@ -692,7 +1009,7 @@
       try {
         syncFromEditor();
         var drafts = JSON.parse(localStorage.getItem(LS_DRAFTS) || '{}');
-        drafts[state.lang] = { projectId: state.projectId, projectName: state.projectName, files: state.files, active: state.active, stdin: $('stdinBox').value };
+        drafts[state.lang] = { projectId: state.projectId, projectName: state.projectName, files: state.files, active: state.active, stdin: $('stdinBox').value, public: state.public };
         localStorage.setItem(LS_DRAFTS, JSON.stringify(drafts));
         var d = new Date();
         $('autosaveText').textContent = 'Tersimpan otomatis ' + String(d.getHours()).padStart(2,'0') + '.' + String(d.getMinutes()).padStart(2,'0');
@@ -708,11 +1025,11 @@
       var now = new Date().toISOString();
       if (state.projectId) {
         var p = list.find(function(x){ return x.id === state.projectId; });
-        if (p) { p.name = state.projectName; p.lang = state.lang; p.files = cloneFiles(state.files); p.updatedAt = now; }
+        if (p) { p.name = state.projectName; p.lang = state.lang; p.files = cloneFiles(state.files); p.updatedAt = now; p.visibility = state.public ? 'public' : 'private'; }
       }
       if (!state.projectId || !list.some(function(x){ return x.id === state.projectId; })) {
         state.projectId = 'p' + Date.now().toString(36);
-        list.unshift({ id: state.projectId, name: state.projectName, lang: state.lang, files: cloneFiles(state.files), createdAt: now, updatedAt: now });
+        list.unshift({ id: state.projectId, name: state.projectName, lang: state.lang, files: cloneFiles(state.files), createdAt: now, updatedAt: now, visibility: state.public ? 'public' : 'private' });
       }
       storeProjects(list); saveDraft();
       toast('Project "' + state.projectName + '" tersimpan di browser ini.');
@@ -726,6 +1043,7 @@
     function openProject(p){
       state.projectId = p.id; state.projectName = p.name; state.lang = p.lang;
       state.files = cloneFiles(p.files); state.active = 0;
+      state.public = p.visibility !== 'private'; syncPubToggle();
       $('projectName').value = p.name; $('langSelect').value = p.lang;
       onLangUi(); loadIntoEditor(); saveDraft(); showView('playground'); runCode();
       toast('Project "' + p.name + '" dibuka.');
@@ -771,6 +1089,7 @@
     function newProject(){
       askConfirm('Buat project baru?', 'Editor akan dikosongkan untuk bahasa yang sedang dipilih. Pekerjaan saat ini aman karena sudah tersimpan otomatis sebagai draf.', 'Buat Baru', false, function(){
         state.projectId = null; state.projectName = 'Project Tanpa Judul'; $('projectName').value = state.projectName;
+        state.public = true; syncPubToggle();
         state.files = [{ name: defaultFileName(state.lang), content: '' }]; state.active = 0;
         loadIntoEditor(); scheduleAutosave(); showView('playground'); toast('Project baru dibuat.');
       });
@@ -797,6 +1116,7 @@
           askConfirm('Pakai template "' + t.name + '"?', 'Isi editor saat ini akan diganti dengan template. Draf bahasa sebelumnya tetap tersimpan otomatis.', 'Pakai Template', false, function(){
             saveDraft();
             state.lang = t.lang; state.projectId = null;
+            state.public = true; syncPubToggle();
             state.projectName = t.name; $('projectName').value = t.name;
             state.files = cloneFiles(files); state.active = 0;
             $('langSelect').value = t.lang;
@@ -826,12 +1146,14 @@
       if (d && d.files && d.files.length) {
         state.files = cloneFiles(d.files); state.active = Math.min(d.active || 0, state.files.length - 1);
         state.projectName = d.projectName || 'Project Tanpa Judul'; state.projectId = d.projectId || null;
+        state.public = d.public !== false;
         $('stdinBox').value = d.stdin || defaultStdin(state.lang);
       } else {
         state.files = cloneFiles(STARTERS[state.lang]); state.active = 0;
-        state.projectName = 'Project Tanpa Judul';
+        state.projectName = 'Project Tanpa Judul'; state.public = true;
         $('stdinBox').value = defaultStdin(state.lang);
       }
+      syncPubToggle();
       $('projectName').value = state.projectName;
       onLangUi(); loadIntoEditor(); saveDraft();
       if (state.lang === 'web') runCode();
@@ -1285,6 +1607,7 @@
         if (d && d.files && d.files.length) {
           state.files = cloneFiles(d.files); state.active = Math.min(d.active || 0, state.files.length - 1);
           state.projectName = d.projectName || 'Project Tanpa Judul'; state.projectId = d.projectId || null;
+          state.public = d.public !== false;
           $('stdinBox').value = d.stdin || defaultStdin(state.lang);
         } else {
           $('stdinBox').value = defaultStdin(state.lang);
@@ -1313,9 +1636,14 @@
         });
       }
       applyTheme(localStorage.getItem(LS_THEME) || '');
-      onLangUi(); loadIntoEditor(); renderTemplates();
+      onLangUi(); loadIntoEditor(); renderTemplates(); syncPubToggle();
       setStatus('Siap — tekan Jalankan', '');
-      if (state.lang === 'web') setTimeout(runCode, 250);
+      if (shared) {
+        showView('playground');
+        if (state.lang === 'web') setTimeout(runCode, 250);
+      } else {
+        showView('list');
+      }
     }
     init();
     </script>
