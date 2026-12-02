@@ -3,7 +3,8 @@ import path from "path";
 import crypto from "crypto";
 import type { AppState, Project, ThemePrefs, User } from "./types";
 import { DEFAULT_THEME } from "./types";
-import { starterFiles, toLanguageConfigs, TEMPLATES } from "./catalog";
+import { toLanguageConfigs } from "./catalog";
+import { buildOrganicSeed, SEED_VERSION } from "./seed";
 
 // ============================================================
 // Store: SELURUH state aplikasi = satu dokumen JSON.
@@ -53,44 +54,61 @@ function makeUser(email: string, name: string, password: string, role: User["rol
 function seedState(): AppState {
   const admin = makeUser("admin@demo.id", "Admin Playground", "admin123", "admin");
   const demo = makeUser("user@demo.id", "Pengguna Demo", "user123", "user");
-  const now = Date.now();
-  const projects: Project[] = TEMPLATES.map((t, i) => ({
-    id: uid("p_"),
-    slug: slugify(t.name),
-    ownerId: demo.id,
-    title: t.name,
-    language: t.language,
-    files: t.files.map((f) => ({ ...f })),
-    visibility: "public",
-    views: 0,
-    likedBy: [],
-    isExample: true,
-    createdAt: new Date(now - i * 86400000).toISOString(),
-    updatedAt: new Date(now - i * 86400000).toISOString(),
-  }));
-  // Tambahan contoh mandiri
-  projects.push({
-    id: uid("p_"),
-    slug: slugify("Belajar Python Pertama"),
-    ownerId: demo.id,
-    title: "Belajar Python Pertama",
-    language: "python",
-    files: starterFiles("python"),
-    visibility: "public",
-    views: 0,
-    likedBy: [],
-    isExample: true,
-    createdAt: new Date(now - 10 * 86400000).toISOString(),
-    updatedAt: new Date(now - 10 * 86400000).toISOString(),
-  });
+  // Dataset contoh organik v2 (persona + project + log eksekusi).
+  const organic = buildOrganicSeed(Date.now(), [demo.id, admin.id]);
   return {
-    users: [admin, demo],
-    projects,
-    executions: [],
+    users: [admin, demo, ...organic.users],
+    projects: organic.projects,
+    executions: organic.executions,
     languages: toLanguageConfigs(),
     settings: { maintenance: false },
     seq: 1,
+    seedVersion: SEED_VERSION,
   };
+}
+
+/**
+ * Migrasi dataset seed lama -> organik v2. Jalan SEKALI saat
+ * loadState menemukan seedVersion lebih lama (state live lama
+ * tidak punya field ini = versi 1).
+ *
+ * Yang DIGANTI: project contoh lama (isExample) + akun persona
+ * seed lama (id "seed_*") + log eksekusi milik persona lama.
+ * Yang DIPERTAHANKAN persis: semua user sungguhan & akun demo,
+ * project buatan user/tamu, like user sungguhan di project
+ * mereka, eksekusi sungguhan, settings & languages.
+ * (Like user sungguhan pada project contoh lama ikut hilang
+ * bersama project-nya — memang tidak ada padanannya di set baru.)
+ */
+function migrateSeed(state: AppState): void {
+  if (!Array.isArray(state.projects)) state.projects = [];
+  if (!Array.isArray(state.executions)) state.executions = [];
+
+  const personaIds = new Set(
+    state.users.filter((u) => u.id.startsWith("seed_")).map((u) => u.id)
+  );
+  const oldSeedProjectIds = new Set(
+    state.projects.filter((p) => p.isExample).map((p) => p.id)
+  );
+
+  state.users = state.users.filter((u) => !personaIds.has(u.id));
+  state.projects = state.projects.filter((p) => !oldSeedProjectIds.has(p.id));
+  state.executions = state.executions.filter((e) => !personaIds.has(e.userId));
+  // Persona lama tidak boleh menyisakan like di project yang dipertahankan.
+  for (const p of state.projects) {
+    if (p.likedBy?.some((id) => personaIds.has(id))) {
+      p.likedBy = p.likedBy.filter((id) => !personaIds.has(id));
+    }
+  }
+
+  const demo = state.users.find((u) => u.email === "user@demo.id");
+  const admin = state.users.find((u) => u.email === "admin@demo.id");
+  const extras = [demo?.id, admin?.id].filter((x): x is string => Boolean(x));
+  const organic = buildOrganicSeed(Date.now(), extras);
+  state.users.push(...organic.users);
+  state.projects.push(...organic.projects);
+  state.executions.push(...organic.executions);
+  state.seedVersion = SEED_VERSION;
 }
 
 // ---------- Backend: Supabase REST ----------
@@ -147,6 +165,13 @@ export async function loadState(): Promise<AppState> {
   }
   if (!state || !Array.isArray(state.users)) {
     state = seedState();
+    await saveState(state);
+    return state;
+  }
+  // Migrasi seed sekali jalan: state lama (termasuk state live
+  // hasil seed v1) tidak punya seedVersion -> dianggap versi 1.
+  if ((state.seedVersion ?? 1) < SEED_VERSION) {
+    migrateSeed(state);
     await saveState(state);
   }
   return state;

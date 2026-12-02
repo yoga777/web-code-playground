@@ -65,6 +65,8 @@ export interface AppState {
   languages: LanguageConfig[];
   settings: { maintenance: boolean };
   seq: number;
+  /** Versi dataset seed; state lama tanpa field ini dianggap versi 1. */
+  seedVersion?: number;
 }
 
 export const DEFAULT_THEME: ThemePrefs = {
