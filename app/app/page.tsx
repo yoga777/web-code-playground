@@ -300,7 +300,6 @@ function DaftarIsi() {
                 </span>
                 <span>
                   <span className="title">{row.title}</span>{" "}
-                  {row.isExample && <span className="badge badge-example">Contoh bawaan</span>}{" "}
                   {row.mine && <span className="badge">Punya saya</span>}{" "}
                   {tab === "mine" && row.visibility !== "public" && (
                     <span className="badge">

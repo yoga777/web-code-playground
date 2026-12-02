@@ -12,8 +12,9 @@ import { DEFAULT_THEME } from "./types";
 // Math.random saat runtime. Timestamp dihitung dari offset hari
 // yang tetap terhadap waktu seed/migrasi dijalankan.
 //
-// Project seed tetap jujur: isExample = true (badge "Contoh
-// bawaan" di UI). Persona seed TIDAK bisa login: hash di bawah
+// Project seed ditandai internal: isExample = true (dipakai
+// migrasi & statistik; tidak ada label khusus di UI). Persona
+// seed TIDAK bisa login: hash di bawah
 // berasal dari frasa acak yang tidak pernah dibagikan ke siapa
 // pun, dan alamat emailnya fiktif.
 // ============================================================

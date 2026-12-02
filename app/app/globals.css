@@ -339,8 +339,6 @@ button { font-family: inherit; }
   display: inline-flex; align-items: center; gap: 5px; line-height: 1;
 }
 .badge .ic { width: 14px; height: 14px; font-size: 11px; }
-.badge-example { background: #fef3c7; color: #92400e; }
-html[data-resolved="gelap"] .badge-example { background: #3a2f10; color: #fcd34d; }
 .pagination { display: flex; gap: 6px; justify-content: center; align-items: center; padding: 20px 0 32px; flex-wrap: wrap; }
 .page-info {
   color: var(--muted); font-size: var(--fs-meta);
