@@ -258,6 +258,60 @@ button { font-family: inherit; }
 .cw-out-lbl { font-size: var(--fs-label); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .cw-out-text { font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
 .cw-out-text::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+/* ---------- Hero: CTA ganda + catatan ---------- */
+.hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.hero-note { font-size: var(--fs-meta); }
+
+/* ---------- Hero playground interaktif (editor mini sungguhan) ---------- */
+.hero-play { display: flex; flex-direction: column; }
+.hp-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.hp-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.hp-tabs button {
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  min-height: 34px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  font-size: 13.5px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.hp-tabs button:hover { color: var(--text); }
+.hp-tabs button.active { background: var(--code-bg); border-color: var(--border); color: var(--text); font-weight: 700; }
+.hp-run { margin-left: auto; min-height: 38px; padding: 4px 18px; font-size: 15px; }
+/* Kontainer memakai kelas .editor-pane supaya tema adaptif .cm-s-default
+   berlaku, tapi perilakunya BUKAN flex kolom editor penuh: block biasa
+   dengan tinggi editor tetap. */
+.hero-play .hp-editor { display: block; background: var(--code-bg); }
+.hero-play .hp-editor .CodeMirror {
+  height: 218px; flex: none; font-size: 13.5px;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.hero-play .hp-editor > textarea {
+  width: 100%; height: 218px; flex: none; display: block;
+  background: var(--code-bg); color: var(--text);
+  border: none; resize: none; padding: 12px; font-size: 13.5px;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.hp-loading { padding: 12px; margin: 0; color: var(--muted); font-size: 13px; font-family: var(--font-sans), system-ui, sans-serif; }
+.hp-out { border-top: 1px solid var(--border); }
+.hp-out-head {
+  display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+}
+.hp-status { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.hp-out-body { height: 168px; overflow: auto; background: var(--code-bg); }
+.hp-placeholder { padding: 14px; margin: 0; color: var(--muted); font-size: 13.5px; font-family: var(--font-sans), system-ui, sans-serif; }
+.hp-console { padding: 10px 12px; }
+.hp-frame { width: 100%; height: 100%; border: none; background: var(--code-bg); display: block; }
+.hp-sql { padding: 10px 12px; overflow: auto; }
+.hp-foot {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface);
+  font-size: 13px; color: var(--muted); font-family: var(--font-sans), system-ui, sans-serif;
+}
+.hp-cta { font-weight: 700; color: var(--accent); margin-left: auto; white-space: nowrap; }
+
 /* Label mono kapital kecil (di atas judul seksi & strip bahasa) */
 .kicker {
   display: block; font-family: var(--font-mono), ui-monospace, monospace;
@@ -299,10 +353,20 @@ button { font-family: inherit; }
 .tabs button:hover { color: var(--text); }
 .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .code-row {
-  position: relative; display: flex; align-items: center; gap: 14px;
+  position: relative; display: flex; align-items: flex-start; gap: 14px;
   padding: 14px 12px; border-bottom: 1px solid var(--border); color: var(--text);
   border-radius: var(--r-sm);
   transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.code-row .lang-badge { margin-top: 2px; }
+.code-row .nums { margin-top: 4px; }
+.code-row .row-main { flex: 1; min-width: 0; }
+/* Cuplikan kode asli project — pratinjau isi baris daftar */
+.row-snippet {
+  display: block; margin-top: 8px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+  font-family: var(--font-mono), ui-monospace, monospace; font-size: 12.5px; line-height: 1.55;
+  color: var(--muted); white-space: pre; overflow: hidden; max-height: 78px;
 }
 .code-row:hover {
   background: var(--surface); text-decoration: none;
@@ -548,6 +612,9 @@ footer.site-footer { border-top: 1px solid var(--border); color: var(--muted); f
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --fs-hero: 27px; --fs-page: 23px; }
+  .hero-play .hp-editor .CodeMirror, .hero-play .hp-editor > textarea { height: 190px; }
+  .hp-out-body { height: 150px; }
+  .hp-run { margin-left: 0; }
   .btn { min-height: 44px; }
   .main-nav a { padding: 8px 6px; font-size: 14px; }
   .main-nav a::after { left: 6px; right: 6px; }

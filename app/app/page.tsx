@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGUAGES } from "@/lib/catalog";
+import HeroPlayground from "@/components/HeroPlayground";
 
 interface Row {
   id: string;
@@ -17,6 +18,15 @@ interface Row {
   isExample: boolean;
   visibility: string;
   updatedAt: string;
+  files?: { name: string; content: string }[];
+}
+
+/** Cuplikan kode singkat untuk pratinjau baris daftar: 4 baris bermakna
+ *  pertama dari file utama (komentar pembuka dilewati bila menumpuk). */
+function cuplikan(row: Row): string {
+  const isi = row.files?.[0]?.content || "";
+  const baris = isi.split("\n").map((b) => b.replace(/\s+$/, "")).filter((b) => b.trim());
+  return baris.slice(0, 4).join("\n");
 }
 
 function DaftarIsi() {
@@ -150,50 +160,28 @@ function DaftarIsi() {
       <section className="hero enter">
         <div className="hero-grid">
           <div className="hero-copy">
+            <span className="kicker">Playground kode gratis</span>
             <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
             <p>
-              Playground kode gratis untuk pemula: HTML, CSS, JavaScript, Python, dan SQL bisa dijalankan langsung.
-              Tanpa instal, tanpa biaya — semua fitur gratis.
+              Coba sendiri di editor mini di samping: ubah kodenya, tekan Jalankan, lihat hasilnya.
+              12 bahasa — semuanya bisa dijalankan. Tanpa instal, tanpa biaya, tanpa daftar dulu.
             </p>
-            <Link href="/bahasa" className="btn btn-primary btn-lg">
-              <span className="ic" aria-hidden="true">+</span> Code Baru
-            </Link>
+            <div className="hero-ctas">
+              <Link href="/bahasa" className="btn btn-primary btn-lg">
+                <span className="ic" aria-hidden="true">+</span> Code Baru
+              </Link>
+              <Link href="/template" className="btn btn-lg">
+                <span className="ic" aria-hidden="true">📚</span> Lihat Template
+              </Link>
+            </div>
+            <p className="hero-note">Project tersimpan di server, bisa dibagikan lewat tautan, dan di-fork siapa saja.</p>
             {maintenance && (
               <div className="notice" style={{ marginTop: 16, borderRadius: 10 }}>
                 🔧 Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
               </div>
             )}
           </div>
-          <div className="code-window enter enter-1" aria-hidden="true">
-            <div className="cw-head">
-              <span className="cw-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="cw-tab">main.py</span>
-              <span className="cw-lang">Python</span>
-            </div>
-            <pre className="cw-body">
-              <code>
-                <span className="tk-com"># Tekan ▶ Jalankan, hasilnya langsung tampil</span>
-                {"\n"}
-                nama = <span className="tk-str">"Dunia"</span>
-                {"\n"}
-                <span className="tk-fn">print</span>(<span className="tk-str">{'f"Halo, {nama}!"'}</span>)
-                {"\n\n"}
-                <span className="tk-kw">for</span> i <span className="tk-kw">in</span>{" "}
-                <span className="tk-fn">range</span>(<span className="tk-num">1</span>,{" "}
-                <span className="tk-num">4</span>):
-                {"\n    "}
-                <span className="tk-fn">print</span>(<span className="tk-str">"Angka"</span>, i)
-              </code>
-            </pre>
-            <div className="cw-out">
-              <span className="cw-out-lbl">Hasil</span>
-              <span className="cw-out-text">Halo, Dunia!</span>
-            </div>
-          </div>
+          <HeroPlayground />
         </div>
       </section>
 
@@ -298,7 +286,7 @@ function DaftarIsi() {
                 <span className="lang-badge" style={{ background: def?.color || "#666" }}>
                   {def?.icon || "?"}
                 </span>
-                <span>
+                <span className="row-main">
                   <span className="title">{row.title}</span>{" "}
                   {row.mine && <span className="badge">Punya saya</span>}{" "}
                   {tab === "mine" && row.visibility !== "public" && (
@@ -311,6 +299,7 @@ function DaftarIsi() {
                   <span className="meta">
                     {def?.name} · oleh {row.ownerName} · {new Date(row.updatedAt).toLocaleDateString("id-ID")}
                   </span>
+                  {cuplikan(row) && <span className="row-snippet">{cuplikan(row)}</span>}
                 </span>
                 <span className="nums">
                   <span className="num" title="Dilihat">
