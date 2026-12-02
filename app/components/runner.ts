@@ -1,10 +1,11 @@
 "use client";
-// Mesin eksekusi 100% di browser:
-// - Website  : iframe sandbox (HTML+CSS+JS digabung)
-// - JS/TS    : iframe sandbox dengan penangkap console
-// - Python   : Pyodide di Web Worker (CDN)
-// - SQL      : sql.js / SQLite WASM (CDN) dengan tabel contoh `siswa`
-// - JSON     : validator
+// Mesin eksekusi:
+// - Website  : iframe sandbox (HTML+CSS+JS digabung)            [browser]
+// - JS/TS    : iframe sandbox dengan penangkap console          [browser]
+// - Python   : Pyodide di Web Worker (CDN)                      [browser]
+// - SQL      : sql.js / SQLite WASM (CDN) dengan tabel `siswa`  [browser]
+// - JSON     : validator                                        [browser]
+// - PHP/Java/C/C++/Go : POST /api/run -> server eksekusi publik [server]
 
 export interface RunResult {
   status: "ok" | "error";
@@ -165,6 +166,56 @@ export async function runSql(code: string): Promise<{ tables: SqlTable[]; pesan:
   }
   db.close();
   return { tables, pesan };
+}
+
+export interface ServerRunResult {
+  status: "success" | "error" | "timeout";
+  stdout: string;
+  stderr: string;
+  output: string;
+  exitCode: number | null;
+  /** Pesan ramah bila server eksekusi gagal dihubungi (HTTP 502/400). */
+  error?: string;
+}
+
+/**
+ * Jalankan bahasa server (PHP/Java/C/C++/Go) lewat route /api/run.
+ * Eksekusi dicatat oleh server — pemanggil JANGAN mencatat ulang.
+ */
+export async function runServer(
+  language: string,
+  files: { name: string; content: string }[],
+  stdin: string,
+  projectId?: string
+): Promise<ServerRunResult> {
+  try {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language, files, stdin, projectId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        status: "error",
+        stdout: "",
+        stderr: "",
+        output: "",
+        exitCode: null,
+        error: data.error || "Gagal menjalankan kode di server.",
+      };
+    }
+    return data as ServerRunResult;
+  } catch {
+    return {
+      status: "error",
+      stdout: "",
+      stderr: "",
+      output: "",
+      exitCode: null,
+      error: "Server eksekusi sedang tidak terjangkau, coba lagi sebentar lagi.",
+    };
+  }
 }
 
 export function runJson(code: string): { ok: boolean; teks: string } {

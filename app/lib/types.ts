@@ -59,6 +59,8 @@ export interface LanguageConfig {
   color: string;
   enabled: boolean;
   runnable: boolean;
+  /** Jalur eksekusi: "browser" atau "server" (lewat /api/run). */
+  execution?: "browser" | "server";
   popular?: boolean;
 }
 

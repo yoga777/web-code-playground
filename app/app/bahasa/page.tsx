@@ -42,7 +42,7 @@ export default function BahasaPage() {
         <b>{l.name}</b>
         <br />
         <span style={{ fontSize: 13, color: "var(--muted)" }}>
-          {busy === l.id ? "Membuat…" : l.runnable ? "Bisa dijalankan" : "Mode editor"}
+          {busy === l.id ? "Membuat…" : "Bisa dijalankan"}
         </span>
       </button>
     );
@@ -65,7 +65,9 @@ export default function BahasaPage() {
       </div>
       <p style={{ color: "var(--muted)", fontSize: 14 }}>
         Project baru langsung tersimpan di server sebagai milikmu (termasuk sebagai tamu) dan muncul di tab
-        “Coding saya”. Bahasa bertanda “Mode editor” bisa ditulis & disimpan, tetapi belum bisa dijalankan di browser.
+        “Coding saya”. Semua bahasa bisa dijalankan: Website, JavaScript, TypeScript, Python, SQL, dan JSON
+        berjalan langsung di browsermu; PHP, Java, C, C++, dan Go dijalankan di server eksekusi publik dengan
+        batas waktu 10 detik.
       </p>
     </main>
   );

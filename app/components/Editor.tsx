@@ -10,6 +10,7 @@ import {
   ringkasErrorPython,
   runSql,
   runJson,
+  runServer,
   loadScript,
   loadCss,
   type SqlTable,
@@ -104,6 +105,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
   const langDef = languageDef(project.language);
   const runnable = !!langDef?.runnable;
+  const serverRun = langDef?.execution === "server";
 
   // ---------- CodeMirror ----------
   useEffect(() => {
@@ -202,6 +204,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
     setShowOutput(true);
     const mulai = performance.now();
     let status: "ok" | "error" = "ok";
+    let dicatatServer = false;
     const current = filesRef.current;
 
     try {
@@ -250,6 +253,49 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         const res = runJson(current[0]?.content || "");
         status = res.ok ? "ok" : "error";
         setConsoleLines([{ teks: res.teks, error: !res.ok }]);
+      } else if (serverRun) {
+        // Bahasa server (PHP/Java/C/C++/Go): kirim SEMUA file ke /api/run
+        // dengan file aktif di urutan pertama. Server mencatat eksekusinya
+        // sendiri, jadi logExecution di bawah dilewati untuk jalur ini.
+        setOutputMode("console");
+        setConsoleLines([{ teks: "⏳ Menjalankan di server…" }]);
+        const idxAktif = activeRef.current;
+        const urutan = [
+          current[idxAktif],
+          ...current.filter((_, i) => i !== idxAktif),
+        ].filter(Boolean);
+        const res = await runServer(
+          project.language,
+          urutan.map((f) => ({ name: f.name, content: f.content })),
+          stdin,
+          project.id
+        );
+        dicatatServer = true;
+        const lines: OutputLine[] = [];
+        if (res.error) {
+          status = "error";
+          lines.push({ teks: "❌ " + res.error, error: true });
+        } else {
+          if (res.stdout) lines.push({ teks: res.stdout.replace(/\n$/, "") });
+          if (res.stderr) lines.push({ teks: res.stderr.replace(/\n$/, ""), error: true });
+          if (res.status === "timeout") {
+            status = "error";
+            lines.push({
+              teks: "⏱️ Waktu habis — program dihentikan setelah 10 detik.",
+              error: true,
+            });
+          } else if (res.status === "error") {
+            status = "error";
+            if (!res.stderr && !res.stdout) {
+              lines.push({
+                teks: `❌ Program berakhir dengan error (kode keluar ${res.exitCode ?? "?"}).`,
+                error: true,
+              });
+            }
+          }
+          if (!lines.length) lines.push({ teks: "(tidak ada keluaran)" });
+        }
+        setConsoleLines(lines);
       }
     } catch (e: any) {
       status = "error";
@@ -258,7 +304,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
     }
 
     const durasi = Math.round(performance.now() - mulai);
-    await logExecution(status, durasi);
+    if (!dicatatServer) await logExecution(status, durasi);
     setRunning(false);
   }
 
@@ -411,7 +457,8 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
       <div className="editor-topbar" style={{ borderTop: "none", paddingTop: 0 }}>
         <button className="btn btn-run" onClick={jalankan} disabled={!runnable || running}>
-          <span className="ic" aria-hidden="true">▶</span> {running ? "Berjalan…" : "Jalankan"}
+          <span className="ic" aria-hidden="true">▶</span>{" "}
+          {running ? (serverRun ? "Menjalankan di server…" : "Berjalan…") : "Jalankan"}
         </button>
         {!readOnly && (
           <button className="btn" onClick={() => saveNow()}>
@@ -469,10 +516,11 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         </details>
       </div>
 
-      {!runnable && (
+      {serverRun && (
         <div className="notice">
-          ℹ️ Bahasa {langDef?.name} saat ini <b>mode editor</b> — kode bisa ditulis & disimpan, tetapi belum bisa
-          dijalankan di browser (butuh server eksekusi khusus). Tombol Jalankan dinonaktifkan dengan jujur.
+          ☁️ Bahasa {langDef?.name} dijalankan di <b>server eksekusi publik</b>, bukan di browsermu — batas
+          waktu 10 detik setiap kali menjalankan. Bila programmu membaca masukan, isi kolom Input (stdin) di
+          bawah editor sebelum menekan Jalankan.
         </div>
       )}
 
@@ -497,10 +545,10 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         <div className="editor-pane">
           <textarea ref={textareaRef} defaultValue={files[0]?.content || ""} />
           {!cmReady && <p style={{ padding: 12, color: "var(--muted)" }}>Memuat editor…</p>}
-          {project.language === "python" && (
+          {(project.language === "python" || serverRun) && (
             <div style={{ borderTop: "1px solid var(--border)", padding: 8 }}>
               <label style={{ fontSize: 13, color: "var(--muted)" }}>
-                Input (stdin) — satu baris untuk setiap input():
+                Input (stdin) — satu baris untuk setiap kali program membaca masukan:
               </label>
               <textarea
                 className="textarea"

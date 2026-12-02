@@ -40,7 +40,7 @@ export default function TemplatePage() {
               <p>{t.desc}</p>
               <p>
                 <span className="badge">{def?.name}</span>{" "}
-                <span className="badge">{def?.runnable ? "Bisa dijalankan" : "Mode editor"}</span>
+                <span className="badge">Bisa dijalankan</span>
               </p>
               <button className="btn btn-primary" onClick={() => pakai(t.id)} disabled={busy === t.id}>
                 {busy === t.id ? "Membuat…" : "Pakai Template Ini"}

@@ -174,6 +174,23 @@ export async function loadState(): Promise<AppState> {
     migrateSeed(state);
     await saveState(state);
   }
+  // Sinkronkan flag runnable & jalur eksekusi dari katalog kode:
+  // state lama menyimpan runnable:false untuk bahasa yang kini
+  // dijalankan di server (PHP/Java/C/C++/Go). Flag `enabled`
+  // (pilihan admin) tidak disentuh.
+  if (Array.isArray(state.languages)) {
+    const katalog = toLanguageConfigs();
+    let berubah = false;
+    for (const l of state.languages) {
+      const k = katalog.find((x) => x.id === l.id);
+      if (k && (l.runnable !== k.runnable || l.execution !== k.execution)) {
+        l.runnable = k.runnable;
+        l.execution = k.execution;
+        berubah = true;
+      }
+    }
+    if (berubah) await saveState(state);
+  }
   return state;
 }
 

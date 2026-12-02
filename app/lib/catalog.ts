@@ -14,6 +14,9 @@ export interface LanguageDef {
   icon: string;
   color: string;
   runnable: boolean;
+  /** Jalur eksekusi: "browser" (default, di perangkat pengunjung) atau
+   *  "server" (lewat POST /api/run -> API eksekusi publik Piston). */
+  execution?: "browser" | "server";
   popular?: boolean;
   starter: StarterFile[];
 }
@@ -196,7 +199,8 @@ SELECT * FROM siswa ORDER BY nilai DESC;
     name: "C",
     icon: "C",
     color: "#5C8DBC",
-    runnable: false,
+    runnable: true,
+    execution: "server",
     popular: true,
     starter: [
       {
@@ -219,7 +223,8 @@ int main() {
     name: "C++",
     icon: "C+",
     color: "#00599C",
-    runnable: false,
+    runnable: true,
+    execution: "server",
     popular: true,
     starter: [
       {
@@ -243,7 +248,8 @@ int main() {
     name: "PHP",
     icon: "🐘",
     color: "#777BB4",
-    runnable: false,
+    runnable: true,
+    execution: "server",
     starter: [
       {
         name: "index.php",
@@ -263,7 +269,8 @@ for ($i = 1; $i <= 5; $i++) {
     name: "Java",
     icon: "☕",
     color: "#B07219",
-    runnable: false,
+    runnable: true,
+    execution: "server",
     starter: [
       {
         name: "Main.java",
@@ -284,7 +291,8 @@ for ($i = 1; $i <= 5; $i++) {
     name: "Go",
     icon: "Go",
     color: "#00ADD8",
-    runnable: false,
+    runnable: true,
+    execution: "server",
     starter: [
       {
         name: "main.go",
@@ -322,6 +330,7 @@ export function toLanguageConfigs(): LanguageConfig[] {
     color: l.color,
     enabled: true,
     runnable: l.runnable,
+    execution: l.execution ?? "browser",
     popular: !!l.popular,
   }));
 }
@@ -568,7 +577,7 @@ ORDER BY rata_rata DESC;`,
   {
     id: "halo-c",
     name: "Halo Dunia (C)",
-    desc: "Program C pertama: cetak teks dan perulangan. Mode editor.",
+    desc: "Program C pertama: cetak teks dan perulangan.",
     language: "c",
     files: [
       {
