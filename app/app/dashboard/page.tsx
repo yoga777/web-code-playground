@@ -23,7 +23,7 @@ export default function DashboardPage() {
 
   return (
     <main className="wrap">
-      <h1 style={{ fontSize: 24, marginTop: 26 }}>Dashboard Saya</h1>
+      <h1 className="page-title">Dashboard Saya</h1>
       <p style={{ color: "var(--muted)" }}>
         Halo, <b>{data.user.name}</b>
         {data.user.role === "guest" && " — kamu sedang sebagai tamu. Project tamu tetap tersimpan di server pada browser ini; daftar akun agar tersimpan permanen atas namamu."}
@@ -36,7 +36,7 @@ export default function DashboardPage() {
         <div className="stat-card"><div className="num">{data.totalLikes}</div><div className="lbl">Suka (project saya)</div></div>
       </div>
 
-      <h2 style={{ fontSize: 18 }}>Aktivitas menjalankan kode — 7 hari terakhir</h2>
+      <h2 className="section-title">Aktivitas menjalankan kode — 7 hari terakhir</h2>
       <div className="card">
         <div className="chart">
           {data.chart7d.map((d: any) => (
@@ -49,7 +49,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <h2 style={{ fontSize: 18, marginTop: 24 }}>Project terbaru saya</h2>
+      <h2 className="section-title">Project terbaru saya</h2>
       {data.recentProjects.length === 0 ? (
         <p style={{ color: "var(--muted)" }}>
           Belum ada project. <Link href="/bahasa">Buat code pertama →</Link>
@@ -70,7 +70,7 @@ export default function DashboardPage() {
         ))
       )}
 
-      <h2 style={{ fontSize: 18, marginTop: 24 }}>Batas penggunaan (semua gratis)</h2>
+      <h2 className="section-title">Batas penggunaan (semua gratis)</h2>
       <div className="card">
         <p style={{ margin: 0 }}>
           Project tanpa batas · 1.000 eksekusi/hari · Timeout 30 detik · Semua fitur terbuka untuk semua pengguna,

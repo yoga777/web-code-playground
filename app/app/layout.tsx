@@ -1,9 +1,32 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 
 export const viewport: Viewport = { themeColor: "#2563EB" };
 import "./globals.css";
 import Header from "@/components/Header";
 import { THEME_INIT_SCRIPT } from "@/lib/themeClient";
+
+// Sistem tipografi (taste: satu sistem, berkarakter untuk developer tool):
+// Space Grotesk = display (logo & judul), Inter = UI/teks, JetBrains Mono =
+// label teknis & angka statistik (tabular). Dimuat via next/font, display swap.
+const fontDisplay = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+const fontSans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+const fontMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 const TITLE = "Web Code Playground — Tulis & Jalankan Kode Online Gratis (HTML, CSS, JS, Python, SQL)";
@@ -16,6 +39,7 @@ export const metadata: Metadata = {
   description: DESC,
   keywords: ["code playground", "jalankan kode online", "editor kode online", "belajar coding", "html css js online", "python online", "sql online"],
   robots: { index: true, follow: true },
+  other: { "page-type": "software", "site-kind": "software" },
   alternates: { canonical: SITE_URL + "/" },
   icons: {
     icon: [
@@ -55,7 +79,12 @@ const JSON_LD = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html
+      lang="id"
+      data-type="software"
+      suppressHydrationWarning
+      className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />

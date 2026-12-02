@@ -43,7 +43,7 @@ export default function AdminPage() {
 
   return (
     <main className="wrap">
-      <h1 style={{ fontSize: 24, marginTop: 26 }}>Panel Admin</h1>
+      <h1 className="page-title">Panel Admin</h1>
       <div className="stat-cards">
         <div className="stat-card"><div className="num">{data.totals.users}</div><div className="lbl">Pengguna terdaftar</div></div>
         <div className="stat-card"><div className="num">{data.totals.guests}</div><div className="lbl">Sesi tamu</div></div>
@@ -53,7 +53,7 @@ export default function AdminPage() {
         <div className="stat-card"><div className="num">{data.totals.likes}</div><div className="lbl">Total suka</div></div>
       </div>
 
-      <h2 style={{ fontSize: 18 }}>Pengaturan</h2>
+      <h2 className="section-title">Pengaturan</h2>
       <div className="card">
         <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer" }}>
           <input
@@ -65,7 +65,7 @@ export default function AdminPage() {
         </label>
       </div>
 
-      <h2 style={{ fontSize: 18 }}>Bahasa (aktif / nonaktif)</h2>
+      <h2 className="section-title">Bahasa (aktif / nonaktif)</h2>
       <div className="card">
         {data.languages.map((l: any) => (
           <label key={l.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", cursor: "pointer" }}>
@@ -80,7 +80,7 @@ export default function AdminPage() {
         ))}
       </div>
 
-      <h2 style={{ fontSize: 18 }}>Pengguna</h2>
+      <h2 className="section-title">Pengguna</h2>
       <div className="card" style={{ overflowX: "auto" }}>
         <table className="sql-table" style={{ margin: 0 }}>
           <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Project</th><th>Bergabung</th></tr></thead>
@@ -95,7 +95,7 @@ export default function AdminPage() {
         </table>
       </div>
 
-      <h2 style={{ fontSize: 18 }}>Project terbaru (semua pengguna)</h2>
+      <h2 className="section-title">Project terbaru (semua pengguna)</h2>
       {data.projects.map((p: any) => (
         <Link key={p.id} href={`/p/${p.slug}`} className="code-row">
           <span>

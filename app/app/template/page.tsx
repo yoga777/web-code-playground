@@ -25,7 +25,7 @@ export default function TemplatePage() {
 
   return (
     <main className="wrap">
-      <h1 style={{ fontSize: 24, marginTop: 26 }}>Template Siap Pakai</h1>
+      <h1 className="page-title">Template Siap Pakai</h1>
       <p style={{ color: "var(--muted)" }}>
         Pilih template, langsung dapat project berisi contoh yang sudah berjalan — tinggal ubah sesukamu. Semuanya gratis.
       </p>

@@ -50,14 +50,14 @@ export default function BahasaPage() {
 
   return (
     <main className="wrap">
-      <h1 style={{ fontSize: 24, marginTop: 26 }}>Pilih bahasa pemrogramanmu untuk memulai</h1>
-      <h2 style={{ fontSize: 17, color: "var(--muted)" }}>Paling populer</h2>
+      <h1 className="page-title">Pilih bahasa pemrogramanmu untuk memulai</h1>
+      <h2 className="section-title muted">Paling populer</h2>
       <div className="lang-grid">
         {populer.map((l) => (
           <Kartu key={l.id} l={l} />
         ))}
       </div>
-      <h2 style={{ fontSize: 17, color: "var(--muted)" }}>Semua bahasa</h2>
+      <h2 className="section-title muted">Semua bahasa</h2>
       <div className="lang-grid">
         {lainnya.map((l) => (
           <Kartu key={l.id} l={l} />

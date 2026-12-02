@@ -149,7 +149,7 @@ function DaftarIsi() {
 
   return (
     <main className="wrap">
-      <section className="hero">
+      <section className="hero enter">
         <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
         <p>
           Playground kode gratis untuk pemula: HTML, CSS, JavaScript, Python, dan SQL bisa dijalankan langsung.
@@ -160,10 +160,22 @@ function DaftarIsi() {
         </Link>
         {stats && (
           <div className="stats-strip">
-            <span><b>{stats.totalProjects}</b> code publik</span>
-            <span>👁 <b>{stats.totalViews}</b> dilihat</span>
-            <span>❤️ <b>{stats.totalLikes}</b> disukai</span>
-            <span>▶ <b>{stats.totalExecutions}</b> kali dijalankan</span>
+            <div className="stat">
+              <span className="stat-num">{stats.totalProjects}</span>
+              <span className="stat-lbl">Code publik</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">{stats.totalViews}</span>
+              <span className="stat-lbl">Dilihat</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">{stats.totalLikes}</span>
+              <span className="stat-lbl">Disukai</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">{stats.totalExecutions}</span>
+              <span className="stat-lbl">Kali dijalankan</span>
+            </div>
           </div>
         )}
         {stats?.maintenance && (
@@ -173,7 +185,7 @@ function DaftarIsi() {
         )}
       </section>
 
-      <div className="toolbar-row">
+      <div className="toolbar-row enter enter-1">
         <input
           className="input"
           placeholder="Tulis kata kunci di sini"
@@ -202,7 +214,7 @@ function DaftarIsi() {
         </select>
       </div>
 
-      <div className="tabs" role="tablist">
+      <div className="tabs enter enter-2" role="tablist">
         <button className={tab === "trending" ? "active" : ""} onClick={() => { setTab("trending"); setPage(1); }}>
           🔥 Trending
         </button>
@@ -274,7 +286,7 @@ function DaftarIsi() {
             <button className="btn btn-small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               ← Sebelumnya
             </button>
-            <span style={{ alignSelf: "center", color: "var(--muted)", fontSize: 14 }}>
+            <span className="page-info">
               Halaman {page} dari {pages} · {total} code
             </span>
             <button className="btn btn-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
