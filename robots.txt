@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yoga777.github.io/web-code-playground/sitemap.xml
