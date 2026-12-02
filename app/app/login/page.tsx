@@ -1,7 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GoogleButton from "@/components/GoogleButton";
+
+/** Pesan ramah untuk kegagalan login Google (dari ?error= di URL). */
+const PESAN_ERROR_GOOGLE: Record<string, string> = {
+  google_belum_dikonfigurasi: "Login Google belum dikonfigurasi admin.",
+  google_state: "Sesi login Google tidak valid atau sudah kedaluwarsa. Silakan coba lagi.",
+  google_gagal: "Login Google gagal. Silakan coba lagi, atau masuk dengan email dan kata sandi.",
+};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -9,6 +17,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleHref, setGoogleHref] = useState("/api/auth/google");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get("error");
+    if (err && PESAN_ERROR_GOOGLE[err]) setError(PESAN_ERROR_GOOGLE[err]);
+    // Teruskan ?next= ke alur Google juga — hanya path internal.
+    const next = params.get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) {
+      setGoogleHref(`/api/auth/google?next=${encodeURIComponent(next)}`);
+    }
+  }, []);
 
   async function masuk(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +60,8 @@ export default function LoginPage() {
         <h1>Masuk</h1>
         <p className="sub">Selamat datang kembali di Web Code Playground.</p>
         {error && <div className="error-box">{error}</div>}
+        <GoogleButton href={googleHref} />
+        <div className="auth-divider">atau</div>
         <form onSubmit={masuk}>
           <div className="field">
             <label htmlFor="email">Email</label>

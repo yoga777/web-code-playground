@@ -12,6 +12,10 @@ export interface User {
   name: string;
   passwordHash: string; // sha256(salt + password)
   salt: string;
+  /** Penyedia login eksternal (mis. "google") untuk akun yang dibuat via OAuth.
+   *  Akun seperti ini tidak bisa masuk lewat form kata sandi: passwordHash-nya
+   *  adalah hash dari string acak kuat yang tidak pernah dibagikan. */
+  provider?: string;
   role: Role;
   theme: ThemePrefs;
   createdAt: string;

@@ -170,6 +170,12 @@ button { font-family: inherit; }
 .btn-run:disabled { opacity: .55; }
 .btn-small { min-height: 34px; padding: 4px 12px; font-size: 14px; }
 .btn-lg { min-height: 44px; padding: 6px 20px; font-size: 16px; }
+/* Tombol Google: gaya resmi (putih, teks gelap) — kontras di tema gelap & terang. */
+.btn-google { background: #fff; border-color: #dadce0; color: #1f1f1f; font-weight: 600; width: 100%; }
+.btn-google:hover { background: #f8fafc; border-color: #dadce0; box-shadow: var(--shadow-sm); }
+/* Pemisah "atau" di halaman masuk/daftar. */
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; color: var(--muted); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 /* Slot ikon: kotak tetap, glyph tepat di tengah — dipakai di dalam
    tombol, tab, badge, judul kartu, dan pasangan ikon+angka (.num). */
 .ic {

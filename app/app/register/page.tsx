@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GoogleButton from "@/components/GoogleButton";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -35,6 +36,8 @@ export default function RegisterPage() {
         <h1>Daftar Gratis</h1>
         <p className="sub">Semua fitur gratis — tanpa paket premium, tanpa kartu kredit.</p>
         {error && <div className="error-box">{error}</div>}
+        <GoogleButton />
+        <div className="auth-divider">atau</div>
         <form onSubmit={daftar}>
           <div className="field">
             <label htmlFor="name">Nama</label>

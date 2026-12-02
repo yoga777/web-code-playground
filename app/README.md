@@ -14,6 +14,8 @@ klik baris untuk masuk editor. URL asli Next.js — tombol Back/Forward browser 
   satu baris JSONB di tabel `app_state`, mengikuti pola UndanganKita.
   Bila env Supabase kosong, otomatis fallback ke file `data/db.json` (khusus dev lokal).
 - **Sesi stateless** — cookie bertanda tangan HMAC-SHA256 (tanpa sesi di file/memory, aman di serverless).
+- **Login dengan Google** (OAuth 2.0, opsional) — aktif bila env `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
+  diisi; lihat langkah 8. Akun Google yang emailnya sudah terdaftar kata sandi masuk ke akun yang sama.
 - **Eksekusi 100% di browser** — CodeMirror, Pyodide, dan sql.js dimuat dari CDN (bukan npm), build ringan.
 - Tamu anonim persisten: pekerjaan tamu tersimpan di database dan muncul di tab “Coding saya”.
 
@@ -73,6 +75,27 @@ Di Vercel → tab **Deployments** → titik tiga pada deployment terakhir → **
 ### 7. (Opsional) Domain sendiri
 Vercel → **Settings → Domains** → tambahkan subdomain, mis. `playground.yogalab.my.id`,
 lalu sesuaikan `NEXT_PUBLIC_SITE_URL` dan redeploy.
+
+### 8. (Opsional) Aktifkan Login dengan Google
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com) → buat project baru
+   (atau pilih project yang sudah ada).
+2. **APIs & Services → OAuth consent screen** → pilih **External** → isi nama aplikasi
+   dan email dukungan → **Publish app**. Wajib dipublish agar pengguna di luar
+   daftar *test users* bisa masuk.
+3. **APIs & Services → Credentials → Create Credentials → OAuth client ID** →
+   Application type: **Web application**.
+4. Pada **Authorized redirect URIs**, tambahkan persis dua baris ini:
+   - `https://web-code-playground-seven.vercel.app/api/auth/google/callback`
+   - `http://localhost:3000/api/auth/google/callback` (untuk dev lokal)
+5. Salin **Client ID** dan **Client secret** → isi di Vercel → **Settings →
+   Environment Variables** (Production): `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
+   Pastikan juga `NEXT_PUBLIC_SITE_URL` = `https://web-code-playground-seven.vercel.app`,
+   karena redirect URI dibentuk dari nilai itu dan harus sama persis dengan langkah 4.
+6. **Redeploy** (tab Deployments → titik tiga → Redeploy). Tombol **Masuk dengan Google**
+   di halaman `/login` dan `/register` langsung aktif.
+   Selama env belum diisi, tombol tetap tampil dan kliknya menunjukkan pesan ramah
+   "Login Google belum dikonfigurasi admin."
 
 ---
 
