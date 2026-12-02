@@ -1,0 +1,265 @@
+"use client";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { LANGUAGES } from "@/lib/catalog";
+
+interface Row {
+  id: string;
+  slug: string;
+  title: string;
+  language: string;
+  views: number;
+  likes: number;
+  liked: boolean;
+  ownerName: string;
+  mine: boolean;
+  isExample: boolean;
+  visibility: string;
+  updatedAt: string;
+}
+
+function DaftarIsi() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [tab, setTab] = useState(searchParams.get("tab") === "mine" ? "mine" : "trending");
+  const [q, setQ] = useState("");
+  const [lang, setLang] = useState("");
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [pages, setPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [stats, setStats] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [restoring, setRestoring] = useState(true);
+
+  // Pulihkan tab/filter/scroll dari sessionStorage (nyaman saat Back dari editor)
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("wcp-list");
+      if (saved) {
+        const s = JSON.parse(saved);
+        if (!searchParams.get("tab")) setTab(s.tab || "trending");
+        setQ(s.q || "");
+        setLang(s.lang || "");
+        setPage(s.page || 1);
+        requestAnimationFrame(() => {
+          setTimeout(() => window.scrollTo(0, s.scroll || 0), 80);
+        });
+      }
+    } catch {}
+    setRestoring(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (restoring) return;
+    try {
+      sessionStorage.setItem("wcp-list", JSON.stringify({ tab, q, lang, page, scroll: window.scrollY }));
+    } catch {}
+  }, [tab, q, lang, page, restoring]);
+
+  useEffect(() => {
+    function onScroll() {
+      try {
+        const raw = sessionStorage.getItem("wcp-list");
+        const s = raw ? JSON.parse(raw) : {};
+        s.scroll = window.scrollY;
+        sessionStorage.setItem("wcp-list", JSON.stringify(s));
+      } catch {}
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const muat = useCallback(async () => {
+    setLoading(true);
+    const params = new URLSearchParams({ tab, q, lang, page: String(page) });
+    const res = await fetch(`/api/projects?${params}`);
+    const d = await res.json();
+    setRows(d.projects || []);
+    setPages(d.pages || 1);
+    setTotal(d.total || 0);
+    setLoading(false);
+  }, [tab, q, lang, page]);
+
+  useEffect(() => {
+    if (!restoring) muat();
+  }, [muat, restoring]);
+
+  useEffect(() => {
+    fetch("/api/stats")
+      .then((r) => r.json())
+      .then(setStats)
+      .catch(() => {});
+    const t = setInterval(() => {
+      fetch("/api/stats").then((r) => r.json()).then(setStats).catch(() => {});
+    }, 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  async function like(e: React.MouseEvent, row: Row) {
+    e.preventDefault();
+    e.stopPropagation();
+    const res = await fetch(`/api/projects/${row.id}/like`, { method: "POST" });
+    if (res.ok) {
+      const d = await res.json();
+      setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, likes: d.likes, liked: d.liked } : r)));
+    }
+  }
+
+  function buka(row: Row) {
+    router.push(row.mine ? `/editor/${row.id}` : `/p/${row.slug}`);
+  }
+
+  return (
+    <main className="wrap">
+      <section className="hero">
+        <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
+        <p>
+          Playground kode gratis untuk pemula: HTML, CSS, JavaScript, Python, dan SQL bisa dijalankan langsung.
+          Tanpa instal, tanpa biaya — semua fitur gratis.
+        </p>
+        <Link href="/bahasa" className="btn btn-primary" style={{ minHeight: 44 }}>
+          + Code Baru
+        </Link>
+        {stats && (
+          <div className="stats-strip">
+            <span><b>{stats.totalProjects}</b> code publik</span>
+            <span>👁 <b>{stats.totalViews}</b> dilihat</span>
+            <span>❤️ <b>{stats.totalLikes}</b> disukai</span>
+            <span>▶ <b>{stats.totalExecutions}</b> kali dijalankan</span>
+          </div>
+        )}
+        {stats?.maintenance && (
+          <div className="notice" style={{ marginTop: 12, borderRadius: 10 }}>
+            🔧 Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
+          </div>
+        )}
+      </section>
+
+      <div className="toolbar-row">
+        <input
+          className="input"
+          placeholder="Tulis kata kunci di sini"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Cari code"
+        />
+        <select
+          className="select"
+          value={lang}
+          onChange={(e) => {
+            setLang(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter bahasa"
+        >
+          <option value="">Semua bahasa</option>
+          {LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="tabs" role="tablist">
+        <button className={tab === "trending" ? "active" : ""} onClick={() => { setTab("trending"); setPage(1); }}>
+          🔥 Trending
+        </button>
+        <button className={tab === "terbaru" ? "active" : ""} onClick={() => { setTab("terbaru"); setPage(1); }}>
+          🕒 Terbaru
+        </button>
+        <button className={tab === "mine" ? "active" : ""} onClick={() => { setTab("mine"); setPage(1); }}>
+          👤 Coding saya
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="empty">Memuat daftar code…</div>
+      ) : rows.length === 0 ? (
+        <div className="empty">
+          {tab === "mine" ? (
+            <>
+              <p>Belum ada Code yang kamu buat.</p>
+              <Link href="/bahasa" className="btn btn-primary">+ Buat Code Pertama</Link>
+            </>
+          ) : (
+            <p>Tidak ada code yang cocok dengan pencarian.</p>
+          )}
+        </div>
+      ) : (
+        <div>
+          {rows.map((row) => {
+            const def = LANGUAGES.find((l) => l.id === row.language);
+            return (
+              <a
+                key={row.id}
+                href={row.mine ? `/editor/${row.id}` : `/p/${row.slug}`}
+                className="code-row"
+                onClick={(e) => {
+                  e.preventDefault();
+                  buka(row);
+                }}
+              >
+                <span className="lang-badge" style={{ background: def?.color || "#666" }}>
+                  {def?.icon || "?"}
+                </span>
+                <span>
+                  <span className="title">{row.title}</span>{" "}
+                  {row.isExample && <span className="badge badge-example">Contoh bawaan</span>}{" "}
+                  {row.mine && <span className="badge">Punya saya</span>}{" "}
+                  {tab === "mine" && row.visibility !== "public" && (
+                    <span className="badge">{row.visibility === "private" ? "🔒 Privat" : "🔗 Unlisted"}</span>
+                  )}
+                  <br />
+                  <span className="meta">
+                    {def?.name} · oleh {row.ownerName} · {new Date(row.updatedAt).toLocaleDateString("id-ID")}
+                  </span>
+                </span>
+                <span className="nums">
+                  <span title="Dilihat">👁 {row.views}</span>
+                  <button
+                    className={`like-btn ${row.liked ? "liked" : ""}`}
+                    onClick={(e) => like(e, row)}
+                    title="Suka"
+                    aria-label="Suka"
+                  >
+                    {row.liked ? "❤️" : "🤍"} {row.likes}
+                  </button>
+                </span>
+              </a>
+            );
+          })}
+          <div className="pagination">
+            <button className="btn btn-small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              ← Sebelumnya
+            </button>
+            <span style={{ alignSelf: "center", color: "var(--muted)", fontSize: 14 }}>
+              Halaman {page} dari {pages} · {total} code
+            </span>
+            <button className="btn btn-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              Berikutnya →
+            </button>
+          </div>
+        </div>
+      )}
+
+      <footer className="site-footer">
+        Web Code Playground — gratis untuk semua. Statistik di halaman ini dihitung langsung dari database.
+      </footer>
+    </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="empty">Memuat…</div>}>
+      <DaftarIsi />
+    </Suspense>
+  );
+}
