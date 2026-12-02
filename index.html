@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Playground kode statis: tulis & jalankan HTML, CSS, JavaScript, TypeScript, Python, dan SQL langsung di browser. Tanpa server, tanpa login, semua gratis — siap di-host di GitHub Pages." />
+    <link rel="icon" href="data:," />
+    <title>Web Code Playground — Versi GitHub Pages</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+    <style>
+      :root{
+        --bg:#eef2f7; --surface:#ffffff; --surface2:#f4f7fb; --ink:#17233b; --muted:#5b6b84;
+        --line:#d9e1ec; --accent:#2563eb; --accent-deep:#1d4ed8; --accent-soft:#e3ecfd;
+        --ok:#15803d; --ok-bg:#e7f6ec; --err:#b91c1c; --err-bg:#fdecec; --warn:#92400e; --warn-bg:#fdf3e0;
+        --code-bg:#ffffff; --chip:#e8eef7; --shadow:0 10px 30px rgba(23,35,59,.10);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0b1220; --surface:#131e31; --surface2:#0f1930; --ink:#e8eefb; --muted:#9db0cc;
+          --line:#263650; --accent:#5b93ff; --accent-deep:#3b78f0; --accent-soft:#1d2f52;
+          --ok:#4ade80; --ok-bg:#123524; --err:#fca5a5; --err-bg:#3d1a1a; --warn:#fbbf24; --warn-bg:#3a2c10;
+          --code-bg:#0d1526; --chip:#1c2c47; --shadow:0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      :root[data-theme="light"]{
+        --bg:#eef2f7; --surface:#ffffff; --surface2:#f4f7fb; --ink:#17233b; --muted:#5b6b84;
+        --line:#d9e1ec; --accent:#2563eb; --accent-deep:#1d4ed8; --accent-soft:#e3ecfd;
+        --ok:#15803d; --ok-bg:#e7f6ec; --err:#b91c1c; --err-bg:#fdecec; --warn:#92400e; --warn-bg:#fdf3e0;
+        --code-bg:#ffffff; --chip:#e8eef7; --shadow:0 10px 30px rgba(23,35,59,.10);
+      }
+      :root[data-theme="dark"]{
+        --bg:#0b1220; --surface:#131e31; --surface2:#0f1930; --ink:#e8eefb; --muted:#9db0cc;
+        --line:#263650; --accent:#5b93ff; --accent-deep:#3b78f0; --accent-soft:#1d2f52;
+        --ok:#4ade80; --ok-bg:#123524; --err:#fca5a5; --err-bg:#3d1a1a; --warn:#fbbf24; --warn-bg:#3a2c10;
+        --code-bg:#0d1526; --chip:#1c2c47; --shadow:0 10px 30px rgba(0,0,0,.35);
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+      button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.5rem}
+      button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:.45rem .9rem;font-weight:600}
+      button:hover{border-color:var(--accent)}
+      button:disabled{opacity:.55;cursor:wait}
+      .btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+      .btn-accent:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+      .btn-run{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.02rem;font-weight:800;padding:.55rem 1.5rem;border-radius:12px;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+      .btn-run:hover{background:var(--accent-deep)}
+      .btn-ghost{background:transparent;border-color:transparent}
+      .btn-danger{color:var(--err)}
+      input[type="text"],input[type="search"],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem}
+      input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+      a{color:var(--accent)}
+
+      /* ===== Nav ===== */
+      .topnav{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+      .topnav .brand{font-weight:800;font-size:.95rem;margin-right:.6rem;display:flex;align-items:center;gap:.45rem}
+      .topnav .brand .mark{background:var(--accent);color:#fff;border-radius:8px;padding:.15rem .45rem;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+      .navbtn{border-color:transparent;background:transparent;font-weight:700;color:var(--muted);padding:.45rem .8rem}
+      .navbtn[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+      .topnav .spacer{flex:1}
+      .badge-static{font-size:.75rem;font-weight:700;background:var(--chip);color:var(--muted);border-radius:999px;padding:.3rem .7rem}
+      .iconbtn{width:2.6rem;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
+
+      main{flex:1;display:flex;flex-direction:column;min-height:0}
+      .view{display:none;flex:1;flex-direction:column;min-height:0}
+      .view.active{display:flex}
+
+      /* ===== Guide ===== */
+      .guide{margin:.7rem .8rem 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem 1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+      .guide ol{margin:0;padding-left:1.2rem;display:flex;gap:1.4rem;flex-wrap:wrap}
+      .guide li{font-size:.9rem}
+      .guide .g-title{font-weight:800}
+      .guide .g-close{margin-left:auto}
+
+      /* ===== Toolbar ===== */
+      .toolbar{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;flex-wrap:wrap}
+      .toolbar select{max-width:230px;font-weight:600}
+      .autosave{font-size:.8rem;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:.35rem}
+      .autosave .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+      .menu-wrap{position:relative}
+      .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:250px;padding:.35rem;z-index:60;display:none}
+      .menu.open{display:block}
+      .menu button{display:flex;width:100%;border:0;background:transparent;text-align:left;border-radius:8px;padding:.55rem .7rem;font-weight:600;align-items:center;gap:.5rem}
+      .menu button:hover{background:var(--surface2)}
+      .menu hr{border:0;border-top:1px solid var(--line);margin:.3rem .4rem}
+      .menu .m-note{font-size:.75rem;color:var(--muted);padding:.2rem .7rem .45rem}
+
+      /* ===== Workspace ===== */
+      .workspace{flex:1;display:flex;min-height:0;padding:0 .8rem .8rem;gap:0}
+      .pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+      .pane-editor{flex:1 1 52%}
+      .pane-output{flex:1 1 48%}
+      .splitter{flex:0 0 12px;cursor:col-resize;display:flex;align-items:center;justify-content:center;color:var(--muted);user-select:none;touch-action:none}
+      .splitter::before{content:"⋮";font-size:1rem}
+      .pane-head{display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem;border-bottom:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+      .pane-title{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:0 .4rem}
+      .filetabs{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+      .filetab{display:inline-flex;align-items:center;gap:.4rem;border-radius:8px;padding:.35rem .6rem;font-family:"JetBrains Mono",monospace;font-size:.82rem;font-weight:600;border:1px solid transparent;background:transparent;color:var(--muted);min-height:2.25rem}
+      .filetab[aria-selected="true"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+      .filetab .x{font-weight:800;padding:0 .15rem;border-radius:4px}
+      .filetab .x:hover{color:var(--err)}
+      .addfile{border-radius:8px;padding:.3rem .6rem;font-weight:800}
+      .editor-holder{flex:1;min-height:0;position:relative;overflow:hidden}
+      .editor-holder textarea{width:100%;height:100%;display:block;border:0;padding:.8rem;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;background:var(--code-bg);color:var(--ink);resize:none}
+      .CodeMirror{position:absolute;inset:0;height:100%!important;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;background:var(--code-bg)}
+      .cm-s-default .cm-keyword{color:#7c3aed}
+      :root[data-theme="dark"] .cm-s-default .cm-keyword{color:#c792ea}
+      .stdin-row{display:none;border-top:1px solid var(--line);padding:.5rem .6rem;gap:.5rem;align-items:flex-start;background:var(--surface2)}
+      .stdin-row.show{display:flex}
+      .stdin-row label{font-size:.8rem;font-weight:700;padding-top:.5rem;white-space:nowrap}
+      .stdin-row textarea{flex:1;font-family:"JetBrains Mono",monospace;font-size:.85rem;resize:vertical;min-height:2.6rem}
+
+      .outtabs{display:flex;gap:.3rem}
+      .outtab{border-radius:8px;padding:.35rem .7rem;font-weight:700;border:1px solid transparent;background:transparent;color:var(--muted);min-height:2.25rem}
+      .outtab[aria-selected="true"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+      .status-chip{margin-left:auto;font-size:.78rem;font-weight:700;border-radius:999px;padding:.28rem .65rem;background:var(--chip);color:var(--muted)}
+      .status-chip.ok{background:var(--ok-bg);color:var(--ok)}
+      .status-chip.err{background:var(--err-bg);color:var(--err)}
+      .out-body{flex:1;min-height:0;display:flex;flex-direction:column}
+      #previewFrame{flex:1;width:100%;border:0;background:#fff;display:none}
+      #previewFrame.show{display:block}
+      .console{flex:1;overflow:auto;padding:.7rem .9rem;font-family:"JetBrains Mono",monospace;font-size:.85rem;line-height:1.6;display:none;white-space:pre-wrap;word-break:break-word}
+      .console.show{display:block}
+      .console .cl-log{color:var(--ink)}
+      .console .cl-warn{color:var(--warn)}
+      .console .cl-err{color:var(--err);font-weight:600}
+      .console .cl-sys{color:var(--muted);font-style:italic}
+      .console table{border-collapse:collapse;font-family:"Plus Jakarta Sans",sans-serif;font-size:.85rem;margin:.4rem 0}
+      .console th,.console td{border:1px solid var(--line);padding:.35rem .6rem;text-align:left}
+      .console th{background:var(--surface2)}
+      .empty-note{padding:1.2rem;color:var(--muted);font-size:.92rem;line-height:1.6}
+      .editor-only-note{margin:1rem;padding:1rem 1.1rem;border:1px dashed var(--line);border-radius:12px;background:var(--warn-bg);color:var(--ink);line-height:1.65;font-size:.92rem}
+      .editor-only-note strong{color:var(--warn)}
+
+      /* ===== Mobile switch ===== */
+      .mobile-switch{display:none;gap:.4rem;padding:0 .8rem .6rem}
+      .mobile-switch button{flex:1;font-weight:800;padding:.6rem}
+      .mobile-switch button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+      .runbar{display:none}
+      @media (max-width:860px){
+        .badge-static{display:none}
+        .guide{padding:.55rem .8rem;gap:.5rem}
+        .guide ol{gap:.5rem}
+        .guide li{font-size:.85rem}
+        .workspace{flex:0 0 auto;height:58dvh;min-height:360px;flex-direction:column;padding:0 .6rem .6rem}
+        .splitter{display:none}
+        .pane-editor,.pane-output{flex:1 1 auto;height:100%;min-height:0}
+        .workspace[data-mobile="code"] .pane-output{display:none}
+        .workspace[data-mobile="result"] .pane-editor{display:none}
+        .mobile-switch{display:flex}
+        .runbar{display:flex;position:sticky;bottom:0;gap:.5rem;padding:.6rem;background:var(--surface);border-top:1px solid var(--line);z-index:30}
+        .runbar .btn-run{flex:1}
+        .toolbar .btn-run{display:none}
+        .autosave{margin-left:0;width:100%}
+        .guide ol{gap:.7rem}
+      }
+
+      /* ===== Catalog / projects ===== */
+      .scroll-page{overflow:auto;padding:1rem .9rem 2rem}
+      .page-wrap{max-width:1060px;margin:0 auto}
+      .page-wrap h1{font-size:1.45rem;margin:.2rem 0 .3rem}
+      .page-wrap .sub{color:var(--muted);margin:0 0 1.1rem;line-height:1.6}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+      .card h3{margin:0;font-size:1.02rem}
+      .card p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.55;flex:1}
+      .card .meta{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+      .tag{font-size:.72rem;font-weight:700;background:var(--chip);color:var(--muted);border-radius:999px;padding:.22rem .6rem}
+      .tag.run{background:var(--ok-bg);color:var(--ok)}
+      .tag.edit{background:var(--warn-bg);color:var(--warn)}
+      .card .row{display:flex;gap:.45rem;flex-wrap:wrap}
+      .searchrow{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+      .searchrow input{flex:1;min-width:200px}
+      .empty-box{border:1px dashed var(--line);border-radius:var(--radius);padding:2rem 1.2rem;text-align:center;color:var(--muted);background:var(--surface);line-height:1.7}
+
+      /* ===== Modal & toast ===== */
+      .modal-back{position:fixed;inset:0;background:rgba(10,16,30,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}
+      .modal-back.open{display:flex}
+      .modal{background:var(--surface);color:var(--ink);border-radius:16px;max-width:520px;width:100%;padding:1.2rem;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+      .modal h2{margin:.1rem 0 .5rem;font-size:1.15rem}
+      .modal p{line-height:1.65;color:var(--muted)}
+      .modal .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+      .modal input[type="text"]{width:100%}
+      .modal ol{line-height:1.8;color:var(--muted);padding-left:1.2rem}
+      .share-link{font-family:"JetBrains Mono",monospace;font-size:.75rem;word-break:break-all;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.6rem;max-height:110px;overflow:auto}
+      .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:.65rem 1.1rem;border-radius:999px;font-weight:700;font-size:.88rem;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+      footer{padding:.7rem .9rem 1rem;color:var(--muted);font-size:.8rem;text-align:center;line-height:1.6}
+      @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+    </style>
+  </head>
+  <body>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <span class="brand"><span class="mark">&lt;/&gt;</span> Code Playground</span>
+      <button class="navbtn" data-nav="playground" aria-current="page">Playground</button>
+      <button class="navbtn" data-nav="templates">Template</button>
+      <button class="navbtn" data-nav="projects">Project Saya</button>
+      <span class="spacer"></span>
+      <span class="badge-static">Versi statis · GitHub Pages · Semua gratis</span>
+      <button class="iconbtn" id="themeBtn" title="Ganti tema gelap / terang" aria-label="Ganti tema gelap atau terang">🌙</button>
+    </nav>
+
+    <main>
+      <!-- ================= PLAYGROUND ================= -->
+      <section class="view active" id="view-playground">
+        <div class="guide" id="guideBox">
+          <span class="g-title">Mulai dalam 3 langkah:</span>
+          <ol>
+            <li>Pilih bahasa atau template</li>
+            <li>Tulis / ubah kode di editor</li>
+            <li>Tekan <strong>Jalankan</strong> — hasil langsung tampil</li>
+          </ol>
+          <button class="btn-ghost g-close" id="guideClose">Tutup panduan ✕</button>
+        </div>
+
+        <div class="toolbar">
+          <label class="sr" for="langSelect" style="position:absolute;left:-9999px">Bahasa pemrograman</label>
+          <select id="langSelect" aria-label="Bahasa pemrograman">
+            <optgroup label="Bisa dijalankan di browser">
+              <option value="web">Web — HTML + CSS + JS</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="sql">SQL</option>
+              <option value="json">JSON (validator)</option>
+            </optgroup>
+            <optgroup label="Mode editor — butuh server untuk menjalankan">
+              <option value="php">PHP</option>
+              <option value="java">Java</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="go">Go</option>
+            </optgroup>
+          </select>
+          <button class="btn-run" id="runBtn">▶ Jalankan</button>
+          <button id="stopBtn" style="display:none">■ Berhenti</button>
+          <button id="saveBtn">Simpan</button>
+          <button id="templateBtn">Template</button>
+          <button id="shareBtn">Bagikan</button>
+          <div class="menu-wrap">
+            <button id="moreBtn" aria-haspopup="true">Lainnya ▾</button>
+            <div class="menu" id="moreMenu" role="menu">
+              <button id="mFormat">✦ Format kode</button>
+              <button id="mNewProject">＋ Project baru</button>
+              <button id="mRename">✎ Ganti nama project</button>
+              <hr />
+              <button id="mDownloadHtml">⬇ Unduh 1 file HTML</button>
+              <button id="mDownloadZip">⬇ Unduh ZIP (semua file)</button>
+              <button id="mDownloadFile">⬇ Unduh file aktif</button>
+              <hr />
+              <button id="mGithub">🐙 Cara pasang di GitHub Pages</button>
+              <button id="mReset">↺ Kembalikan contoh awal bahasa ini</button>
+              <p class="m-note">Semua tersimpan otomatis di browser ini (localStorage). Tidak ada akun, tidak ada server, tidak ada biaya.</p>
+            </div>
+          </div>
+          <span class="autosave"><span class="dot"></span><span id="autosaveText">Tersimpan otomatis</span></span>
+        </div>
+
+        <div class="mobile-switch" role="group" aria-label="Tampilan di HP">
+          <button id="mobCode" aria-pressed="true">Kode</button>
+          <button id="mobResult" aria-pressed="false">Hasil</button>
+        </div>
+
+        <div class="workspace" id="workspace" data-mobile="code">
+          <div class="pane pane-editor">
+            <div class="pane-head">
+              <div class="filetabs" id="fileTabs" role="tablist" aria-label="File project"></div>
+              <button class="addfile" id="addFileBtn" title="Tambah file baru">＋ File</button>
+              <span style="flex:1"></span>
+              <input type="text" id="projectName" value="Project Tanpa Judul" aria-label="Nama project" style="min-height:2.25rem;max-width:210px;font-weight:700" />
+            </div>
+            <div class="editor-holder"><textarea id="codeArea" aria-label="Editor kode"></textarea></div>
+            <div class="stdin-row" id="stdinRow">
+              <label for="stdinBox">Input program<br /><span style="font-weight:500;color:var(--muted)">(1 baris per input())</span></label>
+              <textarea id="stdinBox" rows="2" placeholder="Contoh:&#10;Budi&#10;90"></textarea>
+            </div>
+          </div>
+
+          <div class="splitter" id="splitter" title="Geser untuk mengubah lebar panel"></div>
+
+          <div class="pane pane-output">
+            <div class="pane-head">
+              <div class="outtabs" role="tablist" aria-label="Panel hasil">
+                <button class="outtab" id="tabPreview" aria-selected="true">Pratinjau</button>
+                <button class="outtab" id="tabConsole" aria-selected="false">Konsol <span id="errBadge"></span></button>
+              </div>
+              <span class="status-chip" id="statusChip">Siap — tekan Jalankan</span>
+            </div>
+            <div class="out-body">
+              <iframe id="previewFrame" class="show" title="Pratinjau hasil kode" sandbox="allow-scripts allow-modals"></iframe>
+              <div class="console" id="consoleBox" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="runbar">
+          <button class="btn-run" id="runBtnMobile">▶ Jalankan</button>
+          <button id="stopBtnMobile" style="display:none">■ Berhenti</button>
+        </div>
+      </section>
+
+      <!-- ================= TEMPLATES ================= -->
+      <section class="view" id="view-templates">
+        <div class="scroll-page"><div class="page-wrap">
+          <h1>Katalog Template</h1>
+          <p class="sub">Mulai dari contoh yang sudah berjalan, lalu ubah sesukamu. Menekan “Pakai Template” akan mengganti isi editor — project yang sedang dibuka tidak ikut terhapus karena tersimpan terpisah di Project Saya.</p>
+          <div class="grid" id="templateGrid"></div>
+        </div></div>
+      </section>
+
+      <!-- ================= PROJECTS ================= -->
+      <section class="view" id="view-projects">
+        <div class="scroll-page"><div class="page-wrap">
+          <h1>Project Saya</h1>
+          <p class="sub">Project tersimpan di <strong>browser ini</strong> (localStorage) — tanpa akun dan tanpa server, jadi project hanya ada di perangkat &amp; browser yang sama. Untuk memindahkan project ke perangkat lain, gunakan tombol <strong>Bagikan</strong> (tautan berisi kode) atau unduh ZIP-nya. Jumlah project tidak dibatasi.</p>
+          <div class="searchrow">
+            <input type="search" id="projectSearch" placeholder="Cari project berdasarkan nama atau bahasa…" aria-label="Cari project" />
+            <button class="btn-accent" id="newProjectBtn">＋ Project Baru</button>
+          </div>
+          <div class="grid" id="projectGrid"></div>
+          <div class="empty-box" id="projectEmpty" style="display:none">
+            Belum ada project tersimpan.<br />Buka Playground, tulis kode, lalu tekan <strong>Simpan</strong> — atau mulai dari <button class="btn-ghost" data-nav="templates" style="color:var(--accent);font-weight:800">Template</button>.
+          </div>
+        </div></div>
+      </section>
+    </main>
+
+    <footer>
+      Playground statis 100% di browser: HTML/CSS/JS dipratinjau di iframe sandbox, Python dijalankan Pyodide, SQL memakai sql.js (SQLite di memori), JSON divalidasi langsung. PHP, Java, C, C++ &amp; Go adalah mode editor karena butuh compiler/server. File ini bisa di-host apa adanya di GitHub Pages.
+    </footer>
+
+    <!-- Confirm modal -->
+    <div class="modal-back" id="confirmBack">
+      <div class="modal" role="alertdialog" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Konfirmasi</h2>
+        <p id="confirmText"></p>
+        <div class="row">
+          <button id="confirmCancel">Batal</button>
+          <button id="confirmOk" class="btn-accent">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input modal -->
+    <div class="modal-back" id="inputBack">
+      <div class="modal" role="dialog" aria-labelledby="inputTitle">
+        <h2 id="inputTitle">Input</h2>
+        <p id="inputText"></p>
+        <input type="text" id="inputField" />
+        <div class="row">
+          <button id="inputCancel">Batal</button>
+          <button id="inputOk" class="btn-accent">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share modal -->
+    <div class="modal-back" id="shareBack">
+      <div class="modal" role="dialog" aria-labelledby="shareTitle">
+        <h2 id="shareTitle">Bagikan Project</h2>
+        <p>Tautan berbagi berisi seluruh kode project ini (dikodekan di bagian <em>#bagi=…</em> pada URL), jadi bisa dibuka siapa saja tanpa server dan tanpa login. Isi dulu alamat situs GitHub Pages kamu, lalu salin tautannya. Semakin besar kode, semakin panjang tautannya.</p>
+        <label for="shareBase" style="font-weight:700;font-size:.88rem;display:block;margin-bottom:.35rem">Alamat situs kamu</label>
+        <input type="text" id="shareBase" placeholder="https://username.github.io/nama-repo/" />
+        <div class="share-link" id="shareLink" style="margin-top:.6rem"></div>
+        <div class="row">
+          <button id="shareClose">Tutup</button>
+          <button id="shareCopy" class="btn-accent">Salin Tautan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub Pages modal -->
+    <div class="modal-back" id="ghBack">
+      <div class="modal" role="dialog" aria-labelledby="ghTitle">
+        <h2 id="ghTitle">Pasang Playground Ini di GitHub Pages</h2>
+        <p>Playground ini satu file HTML statis. Cara memasangnya di repo GitHub kamu:</p>
+        <ol>
+          <li>Unduh file playground ini (simpan halaman sebagai <strong>index.html</strong>), atau pakai file <strong>index.html</strong> dari repo artifact ini.</li>
+          <li>Buat repo GitHub baru, lalu unggah <strong>index.html</strong> ke folder utama repo.</li>
+          <li>Di repo: <strong>Settings → Pages → Build and deployment → Source: Deploy from a branch</strong>, pilih branch <strong>main</strong> dan folder <strong>/ (root)</strong>, lalu Save.</li>
+          <li>Tunggu ±1 menit — situsmu live di <strong>https://username.github.io/nama-repo/</strong>. Semua fitur (editor, Python, SQL, simpan lokal, tautan berbagi) langsung bekerja karena semuanya berjalan di browser pengunjung.</li>
+        </ol>
+        <p>Untuk mempublikasikan <em>hasil</em> project web kamu saja: buka project-nya, pilih menu <strong>Lainnya → Unduh 1 file HTML</strong>, lalu unggah file itu sebagai index.html dengan cara yang sama.</p>
+        <div class="row"><button id="ghClose" class="btn-accent">Mengerti</button></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+    'use strict';
+    /* ============================================================
+       Web Code Playground — versi statis GitHub Pages
+       Semua berjalan di browser: tanpa server, tanpa database.
+       Project & draf tersimpan di localStorage perangkat ini.
+       ============================================================ */
+    var LS_PROJECTS = 'wcp-gh-projects-v1';
+    var LS_DRAFTS   = 'wcp-gh-drafts-v1';
+    var LS_THEME    = 'wcp-gh-theme';
+    var LS_GUIDE    = 'wcp-gh-guide-dismissed';
+
+    function fileLang(name){
+      var ext = (name.split('.').pop() || '').toLowerCase();
+      var map = { html:'htmlmixed', htm:'htmlmixed', css:'css', js:'javascript', mjs:'javascript',
+        ts:'text/typescript', py:'python', php:'php', java:'text/x-java', c:'text/x-csrc',
+        cpp:'text/x-c++src', cc:'text/x-c++src', go:'go', sql:'text/x-sql', json:{name:'javascript', json:true} };
+      return map[ext] || 'javascript';
+    }
+    function extOf(name){ return (name.split('.').pop() || '').toLowerCase(); }
+
+    var LANGS = {
+      web:        { label:'Web — HTML + CSS + JS', runnable:true,  kind:'preview' },
+      javascript: { label:'JavaScript', runnable:true,  kind:'console' },
+      typescript: { label:'TypeScript', runnable:true,  kind:'console' },
+      python:     { label:'Python', runnable:true,  kind:'console' },
+      sql:        { label:'SQL', runnable:true,  kind:'console' },
+      json:       { label:'JSON', runnable:true,  kind:'console' },
+      php:        { label:'PHP', runnable:false, kind:'editor' },
+      java:       { label:'Java', runnable:false, kind:'editor' },
+      c:          { label:'C', runnable:false, kind:'editor' },
+      cpp:        { label:'C++', runnable:false, kind:'editor' },
+      go:         { label:'Go', runnable:false, kind:'editor' }
+    };
+
+    var STARTERS = {
+      web: [
+        { name:'index.html', content:
+'<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<title>Halo, Dunia!</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="kartu">\n    <h1>Halo, Dunia! 👋</h1>\n    <p>Ini contoh web yang sudah berjalan. Ubah teks ini, lalu tekan tombol Jalankan.</p>\n    <button id="tombol">Klik saya</button>\n    <p id="pesan"></p>\n  </main>\n  <script src="script.js"><\/script>\n</body>\n</html>' },
+        { name:'style.css', content:
+'body { font-family: sans-serif; background: #eef2f7; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n.kartu { background: white; padding: 2rem; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.08); max-width: 420px; }\nbutton { background: #2563eb; color: white; border: 0; padding: .7rem 1.4rem; border-radius: 10px; font-size: 1rem; cursor: pointer; }\nbutton:hover { background: #1d4ed8; }' },
+        { name:'script.js', content:
+"var klik = 0;\ndocument.getElementById('tombol').addEventListener('click', function () {\n  klik++;\n  document.getElementById('pesan').textContent = 'Tombol diklik ' + klik + ' kali. JavaScript-nya jalan!';\n  console.log('Klik ke-' + klik);\n});" }
+      ],
+      javascript: [
+        { name:'main.js', content:
+"// JavaScript berjalan di konsol — lihat panel Konsol setelah menekan Jalankan.\nfunction sapa(nama) {\n  return 'Halo, ' + nama + '! Selamat belajar JavaScript.';\n}\n\nconsole.log(sapa('Dunia'));\n\nvar angka = [3, 7, 2, 9, 5];\nvar genap = angka.filter(function (n) { return n % 2 === 0; });\nvar total = angka.reduce(function (a, b) { return a + b; }, 0);\n\nconsole.log('Angka      :', angka.join(', '));\nconsole.log('Yang genap :', genap.join(', '));\nconsole.log('Total      :', total);\n\nfor (var i = 1; i <= 5; i++) {\n  console.log('FizzBuzz ' + i + ': ' + (i % 15 === 0 ? 'FizzBuzz' : i % 3 === 0 ? 'Fizz' : i % 5 === 0 ? 'Buzz' : i));\n}" }
+      ],
+      typescript: [
+        { name:'main.ts', content:
+"// TypeScript diterjemahkan ke JavaScript dulu, lalu dijalankan di konsol.\ninterface Siswa {\n  nama: string;\n  nilai: number;\n}\n\nfunction predikat(nilai: number): string {\n  if (nilai >= 85) return 'A';\n  if (nilai >= 70) return 'B';\n  if (nilai >= 55) return 'C';\n  return 'D';\n}\n\nconst kelas: Siswa[] = [\n  { nama: 'Budi', nilai: 88 },\n  { nama: 'Sari', nilai: 74 },\n  { nama: 'Andi', nilai: 61 }\n];\n\nkelas.forEach((s: Siswa) => {\n  console.log(s.nama + ' -> nilai ' + s.nilai + ' (predikat ' + predikat(s.nilai) + ')');\n});" }
+      ],
+      python: [
+        { name:'main.py', content:
+'# Python berjalan penuh di browser (Pyodide).\n# Isi kotak "Input program" di bawah editor untuk memberi jawaban input().\n\nprint("=== Analisis Nilai Siswa ===")\njumlah = int(input("Berapa jumlah siswa? "))\n total = 0\ntertinggi = 0\n\nfor i in range(jumlah):\n    nilai = int(input("Nilai siswa ke-" + str(i + 1) + ": "))\n    total = total + nilai\n    if nilai > tertinggi:\n        tertinggi = nilai\n\nrata = total / jumlah\nprint("Rata-rata kelas :", rata)\nprint("Nilai tertinggi :", tertinggi)\nif rata >= 75:\n    print("Kelas ini tuntas. Kerja bagus!")\nelse:\n    print("Perlu remidi untuk sebagian siswa.")' }
+      ],
+      sql: [
+        { name:'query.sql', content:
+"-- SQL berjalan di SQLite dalam memori browser.\n-- Tabel contoh yang sudah tersedia: siswa, produk, pesanan.\n-- Coba jalankan, lalu ubah querynya sesukamu.\n\nSELECT p.nama_produk,\n       COUNT(pe.id) AS jumlah_transaksi,\n       SUM(pe.jumlah) AS total_terjual\nFROM pesanan pe\nJOIN produk p ON p.id = pe.produk_id\nGROUP BY p.nama_produk\nORDER BY total_terjual DESC;" }
+      ],
+      json: [
+        { name:'data.json', content:
+'{\n  "nama": "Web Code Playground",\n  "versi": "statis-1.0",\n  "gratis": true,\n  "bahasa_yang_bisa_dijalankan": ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "SQL", "JSON"],\n  "mode_editor": ["PHP", "Java", "C", "C++", "Go"],\n  "penyimpanan": {\n    "project": "localStorage browser",\n    "server": null\n  }\n}' }
+      ],
+      php: [
+        { name:'index.php', content:
+'<?php\n// PHP adalah MODE EDITOR di versi statis ini:\n// PHP butuh server (mis. PHP built-in server / Laravel) untuk berjalan,\n// jadi di GitHub Pages kode ini bisa ditulis & dibagikan, tapi tidak dieksekusi.\n\n$siswa = [\n    ["nama" => "Budi", "nilai" => 88],\n    ["nama" => "Sari", "nilai" => 74],\n    ["nama" => "Andi", "nilai" => 61],\n];\n\nfunction predikat($nilai) {\n    if ($nilai >= 85) return "A";\n    if ($nilai >= 70) return "B";\n    if ($nilai >= 55) return "C";\n    return "D";\n}\n\nforeach ($siswa as $s) {\n    echo $s["nama"] . " -> " . $s["nilai"] . " (" . predikat($s["nilai"]) . ")\\n";\n}' }
+      ],
+      java: [
+        { name:'Main.java', content:
+'// Java adalah MODE EDITOR di versi statis ini (butuh JDK untuk menjalankan).\npublic class Main {\n    static String predikat(int nilai) {\n        if (nilai >= 85) return "A";\n        if (nilai >= 70) return "B";\n        if (nilai >= 55) return "C";\n        return "D";\n    }\n\n    public static void main(String[] args) {\n        String[] nama = {"Budi", "Sari", "Andi"};\n        int[] nilai = {88, 74, 61};\n        for (int i = 0; i < nama.length; i++) {\n            System.out.println(nama[i] + " -> " + nilai[i] + " (" + predikat(nilai[i]) + ")");\n        }\n    }\n}' }
+      ],
+      c: [
+        { name:'main.c', content:
+'// C adalah MODE EDITOR di versi statis ini (butuh compiler seperti GCC).\n#include <stdio.h>\n\nconst char* predikat(int nilai) {\n    if (nilai >= 85) return "A";\n    if (nilai >= 70) return "B";\n    if (nilai >= 55) return "C";\n    return "D";\n}\n\nint main(void) {\n    const char* nama[] = {"Budi", "Sari", "Andi"};\n    int nilai[] = {88, 74, 61};\n    for (int i = 0; i < 3; i++) {\n        printf("%s -> %d (%s)\\n", nama[i], nilai[i], predikat(nilai[i]));\n    }\n    return 0;\n}' }
+      ],
+      cpp: [
+        { name:'main.cpp', content:
+'// C++ adalah MODE EDITOR di versi statis ini (butuh compiler seperti g++).\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nstring predikat(int nilai) {\n    if (nilai >= 85) return "A";\n    if (nilai >= 70) return "B";\n    if (nilai >= 55) return "C";\n    return "D";\n}\n\nint main() {\n    vector<string> nama = {"Budi", "Sari", "Andi"};\n    vector<int> nilai = {88, 74, 61};\n    for (size_t i = 0; i < nama.size(); i++) {\n        cout << nama[i] << " -> " << nilai[i] << " (" << predikat(nilai[i]) << ")" << endl;\n    }\n    return 0;\n}' }
+      ],
+      go: [
+        { name:'main.go', content:
+'// Go adalah MODE EDITOR di versi statis ini (butuh Go toolchain untuk menjalankan).\npackage main\n\nimport "fmt"\n\nfunc predikat(nilai int) string {\n    if nilai >= 85 {\n        return "A"\n    }\n    if nilai >= 70 {\n        return "B"\n    }\n    if nilai >= 55 {\n        return "C"\n    }\n    return "D"\n}\n\nfunc main() {\n    nama := []string{"Budi", "Sari", "Andi"}\n    nilai := []int{88, 74, 61}\n    for i := range nama {\n        fmt.Printf("%s -> %d (%s)\\n", nama[i], nilai[i], predikat(nilai[i]))\n    }\n}' }
+      ]
+    };
+    // Perbaiki starter Python (jaga indentasi tetap valid)
+    STARTERS.python[0].content = [
+      '# Python berjalan penuh di browser (Pyodide).',
+      '# Isi kotak "Input program" di bawah editor untuk memberi jawaban input().',
+      '',
+      'print("=== Analisis Nilai Siswa ===")',
+      'jumlah = int(input("Berapa jumlah siswa? "))',
+      'total = 0',
+      'tertinggi = 0',
+      '',
+      'for i in range(jumlah):',
+      '    nilai = int(input("Nilai siswa ke-" + str(i + 1) + ": "))',
+      '    total = total + nilai',
+      '    if nilai > tertinggi:',
+      '        tertinggi = nilai',
+      '',
+      'rata = total / jumlah',
+      'print("Rata-rata kelas :", rata)',
+      'print("Nilai tertinggi :", tertinggi)',
+      'if rata >= 75:',
+      '    print("Kelas ini tuntas. Kerja bagus!")',
+      'else:',
+      '    print("Perlu remidi untuk sebagian siswa.")'
+    ].join('\n');
+
+    var TEMPLATES = [
+      { id:'html-starter', name:'HTML Starter', lang:'web', cat:'Web', desc:'Halaman web lengkap dengan kartu profil, tombol interaktif, dan layout responsif. Titik awal terbaik untuk belajar HTML/CSS/JS.', starter:'web' },
+      { id:'css-animation', name:'CSS Animation', lang:'web', cat:'Web', desc:'Kumpulan animasi CSS murni: bola memantul, spinner, tombol berdenyut, dan kartu yang muncul bergantian.', files:[
+        { name:'index.html', content:'<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<title>Animasi CSS</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Galeri Animasi CSS</h1>\n  <p>Semua animasi di halaman ini murni CSS — tanpa JavaScript.</p>\n  <div class="panggung"><div class="bola"></div></div>\n  <div class="baris">\n    <div class="spinner"></div>\n    <button class="denyut">Tombol Berdenyut</button>\n    <div class="kartu-muncul">Kartu Meluncur</div>\n  </div>\n</body>\n</html>' },
+        { name:'style.css', content:'body { font-family: sans-serif; text-align: center; background: #0f172a; color: #e2e8f0; margin: 0; padding: 2rem 1rem; }\n.panggung { height: 130px; border-bottom: 3px solid #334155; position: relative; margin: 1.5rem auto; max-width: 520px; }\n.bola { width: 52px; height: 52px; border-radius: 50%; background: #f59e0b; position: absolute; left: 45%; bottom: 3px; animation: pantul 1s ease-in-out infinite alternate; }\n@keyframes pantul { from { transform: translateY(0); } to { transform: translateY(-72px); } }\n.baris { display: flex; gap: 2rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 2rem; }\n.spinner { width: 44px; height: 44px; border-radius: 50%; border: 5px solid #334155; border-top-color: #38bdf8; animation: putar .8s linear infinite; }\n@keyframes putar { to { transform: rotate(360deg); } }\n.denyut { background: #2563eb; color: white; border: 0; padding: .8rem 1.5rem; border-radius: 999px; font-size: 1rem; cursor: pointer; animation: denyut 1.6s ease-in-out infinite; }\n@keyframes denyut { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }\n.kartu-muncul { background: #1e293b; border: 1px solid #334155; padding: 1rem 1.4rem; border-radius: 12px; animation: meluncur 1.2s ease both; }\n@keyframes meluncur { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }' },
+        { name:'script.js', content:'// Template ini murni CSS — file ini sengaja dikosongkan.\nconsole.log("Animasi CSS dimuat.");' }
+      ]},
+      { id:'javascript', name:'JavaScript Playground', lang:'javascript', cat:'JavaScript', desc:'Latihan JavaScript di konsol: fungsi, array, perulangan, dan mini kuis logika dengan output yang jelas.', starter:'javascript' },
+      { id:'react', name:'React Starter', lang:'web', cat:'Framework', desc:'Aplikasi React 18 dari CDN: komponen, state penghitung, dan daftar tugas — langsung jalan di pratinjau.', files:[
+        { name:'index.html', content:'<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<title>React Starter</title>\n<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script>\n<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>\n<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"><\/script>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <div id="root"></div>\n  <script type="text/babel" src="script.js"><\/script>\n</body>\n</html>' },
+        { name:'style.css', content:'body { font-family: sans-serif; background: #eef2f7; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n.app { background: white; padding: 1.6rem; border-radius: 16px; width: min(400px, 92vw); box-shadow: 0 10px 30px rgba(0,0,0,.08); }\nbutton { background: #2563eb; color: white; border: 0; border-radius: 8px; padding: .5rem .9rem; cursor: pointer; }\ninput { padding: .5rem; border: 1px solid #cbd5e1; border-radius: 8px; width: 65%; }' },
+        { name:'script.js', content:'function App() {\n  const [hitung, setHitung] = React.useState(0);\n  const [tugas, setTugas] = React.useState(["Belajar React", "Coba ubah kode ini"]);\n  const [baru, setBaru] = React.useState("");\n  return (\n    <div className="app">\n      <h2>React Starter</h2>\n      <p>Penghitung: <strong>{hitung}</strong></p>\n      <button onClick={() => setHitung(hitung + 1)}>Tambah</button>{" "}\n      <button onClick={() => setHitung(0)}>Reset</button>\n      <hr />\n      <input value={baru} onChange={(e) => setBaru(e.target.value)} placeholder="Tugas baru…" />{" "}\n      <button onClick={() => { if (baru.trim()) { setTugas([...tugas, baru]); setBaru(""); } }}>Tambah</button>\n      <ul>{tugas.map((t, i) => <li key={i}>{t}</li>)}</ul>\n    </div>\n  );\n}\nReactDOM.createRoot(document.getElementById("root")).render(<App />);' }
+      ]},
+      { id:'vue', name:'Vue Starter', lang:'web', cat:'Framework', desc:'Aplikasi Vue 3 dari CDN: data reaktif, daftar belanja, dan total harga yang terhitung otomatis.', files:[
+        { name:'index.html', content:'<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<title>Vue Starter</title>\n<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"><\/script>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <div id="app" class="app">\n    <h2>Daftar Belanja (Vue 3)</h2>\n    <p>Total belanja: <strong>Rp {{ total.toLocaleString("id-ID") }}</strong></p>\n    <ul>\n      <li v-for="(item, i) in items" :key="i">{{ item.nama }} — Rp {{ item.harga.toLocaleString("id-ID") }} <button @click="hapus(i)">Hapus</button></li>\n    </ul>\n    <input v-model="namaBaru" placeholder="Nama barang">\n    <input v-model.number="hargaBaru" type="number" placeholder="Harga">\n    <button @click="tambah">Tambah</button>\n  </div>\n  <script src="script.js"><\/script>\n</body>\n</html>' },
+        { name:'style.css', content:'body { font-family: sans-serif; background: #eef2f7; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n.app { background: white; padding: 1.6rem; border-radius: 16px; width: min(420px, 92vw); box-shadow: 0 10px 30px rgba(0,0,0,.08); }\nbutton { background: #059669; color: white; border: 0; border-radius: 8px; padding: .45rem .8rem; cursor: pointer; margin-left: .4rem; }\ninput { padding: .5rem; border: 1px solid #cbd5e1; border-radius: 8px; margin: .2rem; }' },
+        { name:'script.js', content:'Vue.createApp({\n  data() {\n    return {\n      items: [ { nama: "Beras 5kg", harga: 68000 }, { nama: "Telur 1kg", harga: 27000 } ],\n      namaBaru: "", hargaBaru: 0\n    };\n  },\n  computed: { total() { return this.items.reduce((a, b) => a + b.harga, 0); } },\n  methods: {\n    tambah() { if (this.namaBaru.trim()) { this.items.push({ nama: this.namaBaru, harga: this.hargaBaru || 0 }); this.namaBaru = ""; this.hargaBaru = 0; } },\n    hapus(i) { this.items.splice(i, 1); }\n  }\n}).mount("#app");' }
+      ]},
+      { id:'python', name:'Python — Analisis Nilai', lang:'python', cat:'Python', desc:'Program Python dengan input(), perulangan, dan logika nilai. Input contoh sudah disiapkan di kotak Input program.', starter:'python', stdin:'3\n88\n74\n61' },
+      { id:'php', name:'PHP — Daftar Siswa', lang:'php', cat:'PHP', desc:'Contoh PHP terstruktur: array asosiatif, fungsi, dan perulangan. Mode editor — untuk belajar membaca & menulis PHP.', starter:'php' },
+      { id:'algorithm', name:'Algorithm — Pencarian & Urut', lang:'javascript', cat:'Algoritma', desc:'Binary search dan quick sort dalam JavaScript, lengkap dengan pengujian otomatis di konsol.', files:[
+        { name:'main.js', content:'// Algoritma: binary search + quick sort, diuji langsung di konsol.\nfunction quickSort(arr) {\n  if (arr.length <= 1) return arr;\n  var pivot = arr[arr.length - 1];\n  var kiri = [], kanan = [];\n  for (var i = 0; i < arr.length - 1; i++) {\n    if (arr[i] < pivot) kiri.push(arr[i]); else kanan.push(arr[i]);\n  }\n  return quickSort(kiri).concat([pivot], quickSort(kanan));\n}\n\nfunction binarySearch(arr, target) {\n  var lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    var mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;\n}\n\nvar acak = [42, 7, 19, 73, 3, 58, 26];\nvar urut = quickSort(acak.slice());\nconsole.log("Sebelum diurutkan :", acak.join(", "));\nconsole.log("Sesudah diurutkan :", urut.join(", "));\nconsole.log("Cari 19 -> indeks", binarySearch(urut, 19));\nconsole.log("Cari 99 -> indeks", binarySearch(urut, 99), "(tidak ditemukan)");' }
+      ]},
+      { id:'sql', name:'SQL — Laporan Penjualan', lang:'sql', cat:'SQL', desc:'Query JOIN, GROUP BY, dan agregasi di atas database contoh (siswa, produk, pesanan) yang sudah terisi data.', starter:'sql' }
+    ];
+
+    /* ================= State ================= */
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function cloneFiles(files){ return files.map(function(f){ return { name:f.name, content:f.content }; }); }
+
+    var state = {
+      lang: 'web',
+      projectId: null,
+      projectName: 'Project Tanpa Judul',
+      files: cloneFiles(STARTERS.web),
+      active: 0,
+      stdin: ''
+    };
+    var editor = null;
+    var running = false;
+    var pyWorker = null;
+    var sqlModulePromise = null;
+    var tsLoaded = false;
+
+    /* ================= Toast & modal ================= */
+    var toastTimer = null;
+    function toast(msg){
+      var t = $('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+    }
+    var confirmCb = null;
+    function askConfirm(title, text, okLabel, danger, cb){
+      $('confirmTitle').textContent = title;
+      $('confirmText').textContent = text;
+      var ok = $('confirmOk'); ok.textContent = okLabel || 'Ya, Lanjutkan';
+      ok.className = danger ? 'btn-accent' : 'btn-accent';
+      ok.style.background = danger ? 'var(--err)' : ''; ok.style.borderColor = danger ? 'var(--err)' : '';
+      confirmCb = cb; $('confirmBack').classList.add('open');
+    }
+    $('confirmCancel').addEventListener('click', function(){ $('confirmBack').classList.remove('open'); confirmCb = null; });
+    $('confirmOk').addEventListener('click', function(){ $('confirmBack').classList.remove('open'); if (confirmCb) confirmCb(); confirmCb = null; });
+    var inputCb = null;
+    function askInput(title, text, initial, cb){
+      $('inputTitle').textContent = title; $('inputText').textContent = text;
+      $('inputField').value = initial || ''; inputCb = cb;
+      $('inputBack').classList.add('open'); setTimeout(function(){ $('inputField').focus(); $('inputField').select(); }, 60);
+    }
+    $('inputCancel').addEventListener('click', function(){ $('inputBack').classList.remove('open'); inputCb = null; });
+    $('inputOk').addEventListener('click', function(){ var v = $('inputField').value.trim(); $('inputBack').classList.remove('open'); if (inputCb) inputCb(v); inputCb = null; });
+    $('inputField').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('inputOk').click(); });
+
+    /* ================= Theme ================= */
+    function applyTheme(t){
+      if (t) document.documentElement.setAttribute('data-theme', t);
+      var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      $('themeBtn').textContent = dark ? '☀️' : '🌙';
+      if (editor) editor.setOption('theme', dark ? 'material-darker' : 'default');
+    }
+    applyTheme(localStorage.getItem(LS_THEME) || '');
+    $('themeBtn').addEventListener('click', function(){
+      var cur = document.documentElement.getAttribute('data-theme');
+      var isDark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next = isDark ? 'light' : 'dark';
+      localStorage.setItem(LS_THEME, next); applyTheme(next);
+    });
+
+    /* ================= Navigation ================= */
+    function showView(name){
+      ['playground','templates','projects'].forEach(function(v){
+        $('view-' + v).classList.toggle('active', v === name);
+      });
+      document.querySelectorAll('[data-nav]').forEach(function(b){
+        if (b.classList.contains('navbtn')) b.setAttribute('aria-current', b.getAttribute('data-nav') === name ? 'page' : 'false');
+      });
+      if (name === 'projects') renderProjects();
+      if (editor && name === 'playground') setTimeout(function(){ editor.refresh(); }, 50);
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('[data-nav]').forEach(function(b){
+      b.addEventListener('click', function(){ showView(b.getAttribute('data-nav')); });
+    });
+    $('templateBtn').addEventListener('click', function(){ showView('templates'); });
+
+    /* ================= Guide ================= */
+    if (localStorage.getItem(LS_GUIDE) === '1') $('guideBox').style.display = 'none';
+    $('guideClose').addEventListener('click', function(){ $('guideBox').style.display = 'none'; localStorage.setItem(LS_GUIDE, '1'); });
+
+    /* ================= Editor ================= */
+    function currentFile(){ return state.files[state.active]; }
+    var usingFallback = false; // true bila CodeMirror gagal dimuat (CDN terputus): textarea polos jadi editor cadangan
+    function syncFromEditor(){
+      if (!currentFile()) return;
+      if (editor) currentFile().content = editor.getValue();
+      else if (usingFallback) currentFile().content = $('codeArea').value;
+    }
+    function loadIntoEditor(){
+      var f = currentFile(); if (!f) return;
+      if (editor) {
+        editor.setValue(f.content);
+        editor.setOption('mode', fileLang(f.name));
+        editor.clearHistory();
+      } else if (usingFallback) {
+        $('codeArea').value = f.content;
+      }
+      renderTabs();
+    }
+    function renderTabs(){
+      var box = $('fileTabs'); box.innerHTML = '';
+      state.files.forEach(function(f, i){
+        var b = document.createElement('button');
+        b.className = 'filetab'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', i === state.active ? 'true' : 'false');
+        b.innerHTML = esc(f.name) + (state.files.length > 1 ? ' <span class="x" title="Tutup / hapus file">✕</span>' : '');
+        b.addEventListener('click', function(e){
+          if (e.target.classList.contains('x')) {
+            askConfirm('Hapus file?', 'File "' + f.name + '" akan dihapus dari project ini.', 'Hapus File', true, function(){
+              syncFromEditor(); state.files.splice(i, 1); state.active = Math.max(0, i - 1); loadIntoEditor(); scheduleAutosave();
+            });
+            return;
+          }
+          syncFromEditor(); state.active = i; loadIntoEditor();
+        });
+        b.addEventListener('dblclick', function(){
+          askInput('Ganti nama file', 'Nama file baru (sertakan ekstensi, mis. app.js):', f.name, function(v){
+            if (!v) return; f.name = v; loadIntoEditor(); scheduleAutosave(); toast('Nama file diganti menjadi ' + v);
+          });
+        });
+        box.appendChild(b);
+      });
+    }
+    $('addFileBtn').addEventListener('click', function(){
+      askInput('Tambah file baru', 'Nama file (mis. helpers.js, halaman2.html, gaya.css):', 'file-baru.js', function(v){
+        if (!v) return;
+        if (state.files.some(function(f){ return f.name === v; })) { toast('Sudah ada file bernama ' + v); return; }
+        syncFromEditor();
+        state.files.push({ name: v, content: '' });
+        state.active = state.files.length - 1; loadIntoEditor(); scheduleAutosave();
+        if (editor) editor.focus();
+      });
+    });
+
+    /* ================= Autosave (draf per bahasa) ================= */
+    var autosaveTimer = null;
+    function scheduleAutosave(){
+      $('autosaveText').textContent = 'Menyimpan…';
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(saveDraft, 600);
+    }
+    function saveDraft(){
+      try {
+        syncFromEditor();
+        var drafts = JSON.parse(localStorage.getItem(LS_DRAFTS) || '{}');
+        drafts[state.lang] = { projectId: state.projectId, projectName: state.projectName, files: state.files, active: state.active, stdin: $('stdinBox').value };
+        localStorage.setItem(LS_DRAFTS, JSON.stringify(drafts));
+        var d = new Date();
+        $('autosaveText').textContent = 'Tersimpan otomatis ' + String(d.getHours()).padStart(2,'0') + '.' + String(d.getMinutes()).padStart(2,'0');
+      } catch (e) { $('autosaveText').textContent = 'Penyimpanan browser penuh / tidak tersedia'; }
+    }
+
+    /* ================= Projects (localStorage) ================= */
+    function loadProjects(){ try { return JSON.parse(localStorage.getItem(LS_PROJECTS) || '[]'); } catch (e) { return []; } }
+    function storeProjects(list){ localStorage.setItem(LS_PROJECTS, JSON.stringify(list)); }
+    function saveProject(){
+      syncFromEditor();
+      var list = loadProjects();
+      var now = new Date().toISOString();
+      if (state.projectId) {
+        var p = list.find(function(x){ return x.id === state.projectId; });
+        if (p) { p.name = state.projectName; p.lang = state.lang; p.files = cloneFiles(state.files); p.updatedAt = now; }
+      }
+      if (!state.projectId || !list.some(function(x){ return x.id === state.projectId; })) {
+        state.projectId = 'p' + Date.now().toString(36);
+        list.unshift({ id: state.projectId, name: state.projectName, lang: state.lang, files: cloneFiles(state.files), createdAt: now, updatedAt: now });
+      }
+      storeProjects(list); saveDraft();
+      toast('Project "' + state.projectName + '" tersimpan di browser ini.');
+    }
+    $('saveBtn').addEventListener('click', saveProject);
+    $('projectName').addEventListener('input', function(){ state.projectName = this.value; scheduleAutosave(); });
+    $('mRename').addEventListener('click', function(){
+      closeMenu();
+      askInput('Ganti nama project', 'Nama project:', state.projectName, function(v){ if (v) { state.projectName = v; $('projectName').value = v; scheduleAutosave(); } });
+    });
+    function openProject(p){
+      state.projectId = p.id; state.projectName = p.name; state.lang = p.lang;
+      state.files = cloneFiles(p.files); state.active = 0;
+      $('projectName').value = p.name; $('langSelect').value = p.lang;
+      onLangUi(); loadIntoEditor(); saveDraft(); showView('playground'); runCode();
+      toast('Project "' + p.name + '" dibuka.');
+    }
+    function renderProjects(){
+      var q = ($('projectSearch').value || '').toLowerCase();
+      var list = loadProjects().filter(function(p){
+        return !q || p.name.toLowerCase().indexOf(q) >= 0 || (LANGS[p.lang] && LANGS[p.lang].label.toLowerCase().indexOf(q) >= 0);
+      });
+      var grid = $('projectGrid'); grid.innerHTML = '';
+      $('projectEmpty').style.display = loadProjects().length ? 'none' : 'block';
+      list.forEach(function(p){
+        var card = document.createElement('div'); card.className = 'card';
+        var tgl = new Date(p.updatedAt);
+        card.innerHTML = '<h3>' + esc(p.name) + '</h3>' +
+          '<div class="meta"><span class="tag">' + esc(LANGS[p.lang] ? LANGS[p.lang].label : p.lang) + '</span>' +
+          '<span class="tag">' + p.files.length + ' file</span>' +
+          '<span class="tag">Diubah ' + tgl.toLocaleDateString('id-ID') + ' ' + String(tgl.getHours()).padStart(2,'0') + '.' + String(tgl.getMinutes()).padStart(2,'0') + '</span></div>' +
+          '<p>' + esc(p.files.map(function(f){ return f.name; }).join(', ')) + '</p>';
+        var row = document.createElement('div'); row.className = 'row';
+        var bOpen = document.createElement('button'); bOpen.className = 'btn-accent'; bOpen.textContent = 'Buka';
+        bOpen.addEventListener('click', function(){ openProject(p); });
+        var bDup = document.createElement('button'); bDup.textContent = 'Duplikat';
+        bDup.addEventListener('click', function(){
+          var all = loadProjects();
+          all.unshift({ id: 'p' + Date.now().toString(36), name: p.name + ' (salinan)', lang: p.lang, files: cloneFiles(p.files), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+          storeProjects(all); renderProjects(); toast('Project diduplikat.');
+        });
+        var bDel = document.createElement('button'); bDel.className = 'btn-danger'; bDel.textContent = 'Hapus';
+        bDel.addEventListener('click', function(){
+          askConfirm('Hapus project?', 'Project "' + p.name + '" akan dihapus permanen dari browser ini.', 'Hapus Project', true, function(){
+            storeProjects(loadProjects().filter(function(x){ return x.id !== p.id; }));
+            if (state.projectId === p.id) state.projectId = null;
+            renderProjects(); toast('Project dihapus.');
+          });
+        });
+        row.appendChild(bOpen); row.appendChild(bDup); row.appendChild(bDel);
+        card.appendChild(row); grid.appendChild(card);
+      });
+      if (!list.length && loadProjects().length) grid.innerHTML = '<div class="empty-box">Tidak ada project yang cocok dengan pencarian.</div>';
+    }
+    $('projectSearch').addEventListener('input', renderProjects);
+    function newProject(){
+      askConfirm('Buat project baru?', 'Editor akan dikosongkan untuk bahasa yang sedang dipilih. Pekerjaan saat ini aman karena sudah tersimpan otomatis sebagai draf.', 'Buat Baru', false, function(){
+        state.projectId = null; state.projectName = 'Project Tanpa Judul'; $('projectName').value = state.projectName;
+        state.files = [{ name: defaultFileName(state.lang), content: '' }]; state.active = 0;
+        loadIntoEditor(); scheduleAutosave(); showView('playground'); toast('Project baru dibuat.');
+      });
+    }
+    function defaultFileName(lang){
+      return { web:'index.html', javascript:'main.js', typescript:'main.ts', python:'main.py', sql:'query.sql', json:'data.json', php:'index.php', java:'Main.java', c:'main.c', cpp:'main.cpp', go:'main.go' }[lang] || 'main.txt';
+    }
+    $('newProjectBtn').addEventListener('click', newProject);
+    $('mNewProject').addEventListener('click', function(){ closeMenu(); newProject(); });
+
+    /* ================= Templates ================= */
+    function renderTemplates(){
+      var grid = $('templateGrid'); grid.innerHTML = '';
+      TEMPLATES.forEach(function(t){
+        var files = t.files || STARTERS[t.starter || t.lang];
+        var card = document.createElement('div'); card.className = 'card';
+        card.innerHTML = '<h3>' + esc(t.name) + '</h3><p>' + esc(t.desc) + '</p>' +
+          '<div class="meta"><span class="tag">' + esc(t.cat) + '</span><span class="tag">' + esc(LANGS[t.lang].label) + '</span>' +
+          (LANGS[t.lang].runnable ? '<span class="tag run">Bisa dijalankan</span>' : '<span class="tag edit">Mode editor</span>') +
+          '<span class="tag">' + files.length + ' file</span></div>';
+        var row = document.createElement('div'); row.className = 'row';
+        var b = document.createElement('button'); b.className = 'btn-accent'; b.textContent = 'Pakai Template';
+        b.addEventListener('click', function(){
+          askConfirm('Pakai template "' + t.name + '"?', 'Isi editor saat ini akan diganti dengan template. Draf bahasa sebelumnya tetap tersimpan otomatis.', 'Pakai Template', false, function(){
+            saveDraft();
+            state.lang = t.lang; state.projectId = null;
+            state.projectName = t.name; $('projectName').value = t.name;
+            state.files = cloneFiles(files); state.active = 0;
+            $('langSelect').value = t.lang;
+            $('stdinBox').value = t.stdin || defaultStdin(t.lang);
+            onLangUi(); loadIntoEditor(); saveDraft(); showView('playground'); runCode();
+          });
+        });
+        row.appendChild(b); card.appendChild(row); grid.appendChild(card);
+      });
+    }
+    function defaultStdin(lang){ return lang === 'python' ? '3\n88\n74\n61' : ''; }
+
+    /* ================= Language switching ================= */
+    function onLangUi(){
+      $('stdinRow').classList.toggle('show', state.lang === 'python');
+      var runnable = LANGS[state.lang].runnable;
+      $('tabPreview').style.display = state.lang === 'web' ? '' : 'none';
+      if (state.lang !== 'web') showConsole(); else showPreview();
+      setStatus(runnable ? 'Siap — tekan Jalankan' : 'Mode editor', runnable ? '' : 'err');
+    }
+    $('langSelect').addEventListener('change', function(){
+      saveDraft();
+      state.lang = this.value; state.projectId = null;
+      var drafts = {};
+      try { drafts = JSON.parse(localStorage.getItem(LS_DRAFTS) || '{}'); } catch (e) {}
+      var d = drafts[state.lang];
+      if (d && d.files && d.files.length) {
+        state.files = cloneFiles(d.files); state.active = Math.min(d.active || 0, state.files.length - 1);
+        state.projectName = d.projectName || 'Project Tanpa Judul'; state.projectId = d.projectId || null;
+        $('stdinBox').value = d.stdin || defaultStdin(state.lang);
+      } else {
+        state.files = cloneFiles(STARTERS[state.lang]); state.active = 0;
+        state.projectName = 'Project Tanpa Judul';
+        $('stdinBox').value = defaultStdin(state.lang);
+      }
+      $('projectName').value = state.projectName;
+      onLangUi(); loadIntoEditor(); saveDraft();
+      if (state.lang === 'web') runCode();
+    });
+    $('mReset').addEventListener('click', function(){
+      closeMenu();
+      askConfirm('Kembalikan contoh awal?', 'Isi editor untuk bahasa ' + LANGS[state.lang].label + ' akan diganti dengan contoh awalnya.', 'Kembalikan', false, function(){
+        state.files = cloneFiles(STARTERS[state.lang]); state.active = 0; state.projectId = null;
+        $('stdinBox').value = defaultStdin(state.lang);
+        loadIntoEditor(); scheduleAutosave(); runCode(); toast('Contoh awal dimuat.');
+      });
+    });
+
+    /* ================= Output pane ================= */
+    function showPreview(){ $('previewFrame').classList.add('show'); $('consoleBox').classList.remove('show'); $('tabPreview').setAttribute('aria-selected','true'); $('tabConsole').setAttribute('aria-selected','false'); }
+    function showConsole(){ $('previewFrame').classList.remove('show'); $('consoleBox').classList.add('show'); $('tabPreview').setAttribute('aria-selected','false'); $('tabConsole').setAttribute('aria-selected','true'); }
+    $('tabPreview').addEventListener('click', showPreview);
+    $('tabConsole').addEventListener('click', showConsole);
+    function setStatus(text, kind){ var c = $('statusChip'); c.textContent = text; c.className = 'status-chip' + (kind ? ' ' + kind : ''); }
+    function clearConsole(){ $('consoleBox').innerHTML = ''; $('errBadge').textContent = ''; }
+    function logLine(text, cls){
+      var box = $('consoleBox');
+      var div = document.createElement('div'); div.className = 'cl-' + (cls || 'log'); div.textContent = text;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
+      if (cls === 'err') $('errBadge').textContent = '●';
+    }
+    window.addEventListener('message', function(e){
+      if (!e.data || e.data.__wcp !== 1) return;
+      if (/serviceWorker|Service worker/i.test(e.data.text || '')) return; // derau lingkungan shell, bukan error kode pengguna
+      logLine(e.data.text, e.data.kind);
+      if (e.data.kind === 'err') setStatus('Ada error di kode — lihat Konsol', 'err');
+    });
+    var CONSOLE_HOOK = '<script>(function(){function kirim(kind,args){try{parent.postMessage({__wcp:1,kind:kind,text:Array.prototype.map.call(args,function(a){try{return typeof a==="object"?JSON.stringify(a):String(a);}catch(e){return String(a);}}).join(" ")},"*");}catch(e){}}var asli={log:console.log,warn:console.warn,error:console.error};console.log=function(){kirim("log",arguments);asli.log.apply(console,arguments);};console.warn=function(){kirim("warn",arguments);asli.warn.apply(console,arguments);};console.error=function(){kirim("err",arguments);asli.error.apply(console,arguments);};window.addEventListener("error",function(ev){var m=ev.message||"";if(/serviceWorker|Service worker/i.test(m))return;kirim("err",["Error: "+(m||"tidak diketahui")]);});})();<\/script>';
+
+    function buildWebDoc(){
+      var byName = {};
+      state.files.forEach(function(f){ byName[f.name] = f.content; });
+      var htmlFile = null;
+      state.files.forEach(function(f){ if (!htmlFile && /\.html?$/i.test(f.name)) htmlFile = f; });
+      var doc = htmlFile ? htmlFile.content : '<!DOCTYPE html><html><head></head><body></body></html>';
+      var inlined = {};
+      // Sisipkan file CSS lokal tepat di posisi <link>-nya.
+      doc = doc.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, function(m, href){
+        if (byName[href] == null) return m;
+        inlined[href] = true;
+        return '<style>\n' + byName[href] + '\n</style>';
+      });
+      // Sisipkan file JS lokal tepat di posisi <script src>-nya, pertahankan atribut type (mis. text/babel untuk React).
+      doc = doc.replace(/<script([^>]*)src=["']([^"']+\.js)["']([^>]*)>\s*<\/script>/gi, function(m, a1, src, a2){
+        if (byName[src] == null) return m;
+        inlined[src] = true;
+        var typeM = (a1 + ' ' + a2).match(/type=["']([^"']+)["']/i);
+        return '<script' + (typeM ? ' type="' + typeM[1] + '"' : '') + '>\n' + byName[src] + '\n<\/script>';
+      });
+      // File CSS/JS yang tidak dirujuk dari HTML tetap disertakan (CSS di head, JS di akhir body).
+      var extraCss = '', extraJs = '';
+      state.files.forEach(function(f){
+        if (inlined[f.name]) return;
+        var ext = extOf(f.name);
+        if (ext === 'css') extraCss += f.content + '\n';
+        else if (ext === 'js') extraJs += f.content + '\n';
+      });
+      if (extraCss) {
+        if (doc.indexOf('</head>') >= 0) doc = doc.replace('</head>', '<style>\n' + extraCss + '</style></head>');
+        else doc = '<style>\n' + extraCss + '</style>' + doc;
+      }
+      if (extraJs) {
+        if (doc.indexOf('</body>') >= 0) doc = doc.replace('</body>', '<script>\n' + extraJs + '\n<\/script></body>');
+        else doc += '<script>\n' + extraJs + '\n<\/script>';
+      }
+      // Hook konsol disisipkan sekali, sedini mungkin.
+      if (doc.indexOf('<head>') >= 0) doc = doc.replace('<head>', '<head>' + CONSOLE_HOOK);
+      else if (doc.indexOf('<body') >= 0) doc = doc.replace(/<body[^>]*>/i, function(m){ return m + CONSOLE_HOOK; });
+      else doc = CONSOLE_HOOK + doc;
+      return doc;
+    }
+    function runInFrame(jsCode){
+      var doc = '<!DOCTYPE html><html><head><meta charset="utf-8">' + CONSOLE_HOOK + '</head><body><script>\n' + jsCode + '\n<\/script></body></html>';
+      $('previewFrame').srcdoc = doc;
+    }
+
+    /* ================= Run ================= */
+    function setRunning(on){
+      running = on;
+      $('runBtn').disabled = on; $('runBtnMobile').disabled = on;
+      $('stopBtn').style.display = on ? '' : 'none';
+      $('stopBtnMobile').style.display = on ? '' : 'none';
+    }
+    function stopRun(){
+      if (pyWorker) { pyWorker.terminate(); pyWorker = null; }
+      $('previewFrame').srcdoc = 'about:blank';
+      setRunning(false); setStatus('Dihentikan oleh pengguna', '');
+      logLine('Eksekusi dihentikan.', 'sys');
+    }
+    $('stopBtn').addEventListener('click', stopRun);
+    $('stopBtnMobile').addEventListener('click', stopRun);
+
+    function friendlyPythonError(raw){
+      var s = String(raw || '');
+      var last = s.trim().split('\n').pop() || s;
+      var map = [
+        [/NameError: name '([^']+)'/, function(m){ return 'Nama "' + m[1] + '" belum dibuat. Cek ejaan variabel/fungsinya, atau buat dulu sebelum dipakai.'; }],
+        [/SyntaxError/, function(){ return 'Ada kesalahan penulisan (sintaks). Cek tanda kurung, tanda petik, dan titik dua (:) di baris yang ditunjuk.'; }],
+        [/IndentationError/, function(){ return 'Spasi di awal baris (indentasi) tidak rapi. Baris di dalam if/for/def harus menjorok 4 spasi secara konsisten.'; }],
+        [/ZeroDivisionError/, function(){ return 'Pembagian dengan angka nol tidak bisa dilakukan. Pastikan penyebutnya tidak nol.'; }],
+        [/ValueError: invalid literal for int/, function(){ return 'Input yang dimasukkan bukan angka, padahal program mengharapkan angka (int). Isi kotak Input program dengan angka.'; }],
+        [/EOFError/, function(){ return 'Program meminta input() lebih banyak daripada baris yang kamu isi di kotak Input program. Tambahkan baris inputnya.'; }],
+        [/TypeError/, function(){ return 'Tipe data tidak cocok (mis. menjumlahkan teks dengan angka). Ubah teks angka menjadi int() atau float() dulu.'; }],
+        [/IndexError/, function(){ return 'Nomor urut (indeks) di luar isi daftar. Pastikan indeksnya lebih kecil dari panjang daftar.'; }],
+        [/KeyError/, function(){ return 'Kunci (key) tidak ditemukan di dictionary. Cek ejaan kuncinya.'; }],
+        [/ModuleNotFoundError: No module named '([^']+)'/, function(m){ return 'Library "' + m[1] + '" tidak tersedia di Python browser ini. Pakai library bawaan Python saja.'; }]
+      ];
+      for (var i = 0; i < map.length; i++) { var m = s.match(map[i][0]); if (m) return map[i][1](m) + '\n(Pesan asli: ' + last + ')'; }
+      return 'Program berhenti karena error: ' + last;
+    }
+
+    function pyWorkerSource(){
+      return 'importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");\n' +
+      'var ready = loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });\n' +
+      'onmessage = async function(e){\n' +
+      '  var pyodide = await ready;\n' +
+      '  var out = [];\n' +
+      '  pyodide.setStdout({ batched: function(s){ out.push(s); } });\n' +
+      '  pyodide.setStderr({ batched: function(s){ out.push(s); } });\n' +
+      '  var data = new TextEncoder().encode(e.data.inputs || "");\n' +
+      '  var pos = 0;\n' +
+      '  pyodide.setStdin({ stdin: function(){ if (pos >= data.length) return null; return data[pos++]; } });\n' +
+      '  try { await pyodide.runPythonAsync(e.data.code); postMessage({ ok: true, out: out.join("\\n") }); }\n' +
+      '  catch (err) { postMessage({ ok: false, out: out.join("\\n"), error: String(err && err.message ? err.message : err) }); }\n' +
+      '};';
+    }
+    function runPython(code, t0){
+      setStatus('Menyiapkan Python…', '');
+      logLine('Menyiapkan Python di browser (unduhan pertama ±10 MB, berikutnya dari cache)…', 'sys');
+      if (window.innerWidth <= 860) setMobileView('result');
+      showConsole();
+      var blob = new Blob([pyWorkerSource()], { type: 'text/javascript' });
+      pyWorker = new Worker(URL.createObjectURL(blob));
+      var done = false;
+      var timeout = setTimeout(function(){
+        if (done) return; done = true;
+        pyWorker.terminate(); pyWorker = null; setRunning(false);
+        setStatus('Berhenti: melebihi 20 detik', 'err');
+        logLine('Program dihentikan karena berjalan lebih dari 20 detik — kemungkinan ada perulangan tanpa akhir (cek kondisi while/for kamu).', 'err');
+      }, 20000);
+      pyWorker.onmessage = function(e){
+        if (done) return; done = true; clearTimeout(timeout);
+        pyWorker.terminate(); pyWorker = null; setRunning(false);
+        if (e.data.out) e.data.out.split('\n').forEach(function(l){ logLine(l, 'log'); });
+        var dt = ((performance.now() - t0) / 1000).toFixed(2);
+        if (e.data.ok) { setStatus('Berhasil · ' + dt + ' detik', 'ok'); logLine('— Selesai tanpa error —', 'sys'); }
+        else { setStatus('Ada error · ' + dt + ' detik', 'err'); logLine(friendlyPythonError(e.data.error), 'err'); }
+      };
+      pyWorker.onerror = function(){
+        if (done) return; done = true; clearTimeout(timeout); setRunning(false);
+        setStatus('Python gagal dimuat', 'err');
+        logLine('Python gagal dimuat. Pastikan koneksi internet aktif (Pyodide diunduh dari CDN), lalu coba lagi.', 'err');
+      };
+      pyWorker.postMessage({ code: code, inputs: ($('stdinBox').value || '') + '\n' });
+    }
+
+    function getSqlModule(){
+      if (!sqlModulePromise) {
+        sqlModulePromise = new Promise(function(resolve, reject){
+          var s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js';
+          s.onload = function(){
+            window.initSqlJs({ locateFile: function(f){ return 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/' + f; } })
+              .then(resolve, reject);
+          };
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+      return sqlModulePromise;
+    }
+    function runSql(code, t0){
+      setStatus('Menyiapkan database…', ''); showConsole();
+      if (window.innerWidth <= 860) setMobileView('result');
+      getSqlModule().then(function(SQL){
+        var db = new SQL.Database();
+        db.run('CREATE TABLE siswa (id INTEGER PRIMARY KEY, nama TEXT, kelas TEXT, nilai INTEGER);' +
+          "INSERT INTO siswa VALUES (1,'Budi','X-A',88),(2,'Sari','X-A',74),(3,'Andi','X-B',61),(4,'Rina','X-B',95),(5,'Dedi','X-A',79);" +
+          'CREATE TABLE produk (id INTEGER PRIMARY KEY, nama_produk TEXT, harga INTEGER, stok INTEGER);' +
+          "INSERT INTO produk VALUES (1,'Buku Tulis',5000,120),(2,'Pulpen',3000,200),(3,'Penggaris',4000,75),(4,'Tas Sekolah',85000,20);" +
+          'CREATE TABLE pesanan (id INTEGER PRIMARY KEY, produk_id INTEGER, jumlah INTEGER, tanggal TEXT);' +
+          "INSERT INTO pesanan VALUES (1,1,10,'2026-11-28'),(2,2,25,'2026-11-28'),(3,1,5,'2026-11-29'),(4,4,2,'2026-11-30'),(5,3,12,'2026-11-30'),(6,2,10,'2026-12-01');");
+        var dt = function(){ return ((performance.now() - t0) / 1000).toFixed(2); };
+        try {
+          var results = db.exec(code);
+          if (!results.length) {
+            logLine('Perintah berhasil dijalankan, tidak ada baris hasil. (Database contoh ter-reset setiap kali Jalankan ditekan.)', 'sys');
+            setStatus('Berhasil · ' + dt() + ' detik', 'ok');
+          } else {
+            results.forEach(function(r){
+              var table = document.createElement('table');
+              var thead = document.createElement('tr');
+              r.columns.forEach(function(c){ var th = document.createElement('th'); th.textContent = c; thead.appendChild(th); });
+              table.appendChild(thead);
+              r.values.forEach(function(row){
+                var tr = document.createElement('tr');
+                row.forEach(function(v){ var td = document.createElement('td'); td.textContent = v === null ? 'NULL' : v; tr.appendChild(td); });
+                table.appendChild(tr);
+              });
+              $('consoleBox').appendChild(table);
+              logLine(r.values.length + ' baris hasil.', 'sys');
+            });
+            setStatus('Berhasil · ' + dt() + ' detik', 'ok');
+          }
+        } catch (err) {
+          var msg = String(err.message || err);
+          var hint = '';
+          var m = msg.match(/no such table: (\S+)/);
+          if (m) hint = ' Tabel "' + m[1] + '" tidak ada. Tabel yang tersedia: siswa, produk, pesanan.';
+          if (/no such column/.test(msg)) hint = ' Cek nama kolomnya — lihat contoh di template SQL.';
+          setStatus('Ada error SQL', 'err');
+          logLine('Error SQL: ' + msg + hint, 'err');
+        }
+        db.close(); setRunning(false);
+      }).catch(function(){
+        setRunning(false); setStatus('SQL gagal dimuat', 'err');
+        logLine('Mesin SQL gagal dimuat. Pastikan koneksi internet aktif (sql.js diunduh dari CDN), lalu coba lagi.', 'err');
+      });
+    }
+
+    function loadTypeScript(){
+      return new Promise(function(resolve, reject){
+        if (window.ts) return resolve();
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/typescript@5.5.4/lib/typescript.min.js';
+        s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function runCode(){
+      syncFromEditor();
+      var lang = state.lang;
+      var info = LANGS[lang];
+      clearConsole();
+      if (!info.runnable) {
+        showConsole();
+        $('consoleBox').innerHTML = '<div class="editor-only-note"><strong>' + esc(info.label) + ' adalah mode editor di versi statis ini.</strong><br>' +
+          'Bahasa ini butuh compiler/server untuk berjalan (PHP butuh server PHP, Java butuh JDK, C/C++ butuh compiler, Go butuh Go toolchain) — dan GitHub Pages hanya menyajikan file statis, jadi tidak ada server untuk menjalankannya.<br><br>' +
+          'Yang tetap bisa kamu lakukan di sini: menulis &amp; memformat kode, menyimpan project di browser, mengunduh ZIP, dan membagikan kode lewat tautan. Untuk mencoba eksekusi langsung, pilih JavaScript, TypeScript, Python, SQL, atau Web.</div>';
+        setStatus('Mode editor — tidak dijalankan', 'err');
+        if (window.innerWidth <= 860) setMobileView('result');
+        return;
+      }
+      setRunning(true);
+      var t0 = performance.now();
+      setStatus('Menjalankan…', '');
+      if (lang === 'web') {
+        showPreview();
+        $('previewFrame').srcdoc = buildWebDoc();
+        setRunning(false);
+        setStatus('Pratinjau diperbarui', 'ok');
+        if (window.innerWidth <= 860) setMobileView('result');
+      } else if (lang === 'javascript') {
+        showConsole(); runInFrame(allJsCode());
+        setTimeout(function(){ setRunning(false); setStatus('Selesai · lihat Konsol', 'ok'); if (!$('consoleBox').textContent) logLine('(Tidak ada output console.log — tambahkan console.log(...) di kodemu untuk melihat hasil.)', 'sys'); }, 350);
+        if (window.innerWidth <= 860) setMobileView('result');
+      } else if (lang === 'typescript') {
+        showConsole();
+        loadTypeScript().then(function(){
+          var out = window.ts.transpileModule(allJsCode(), { compilerOptions: { target: window.ts.ScriptTarget.ES2020, module: window.ts.ModuleKind.None } });
+          runInFrame(out.outputText);
+          setRunning(false); setStatus('Selesai · TypeScript → JavaScript → Konsol', 'ok');
+          if (window.innerWidth <= 860) setMobileView('result');
+        }).catch(function(){
+          setRunning(false); setStatus('TypeScript gagal dimuat', 'err');
+          logLine('Penerjemah TypeScript gagal dimuat dari CDN. Cek koneksi internet lalu coba lagi.', 'err');
+        });
+      } else if (lang === 'python') {
+        runPython(state.files.map(function(f){ return f.content; }).join('\n'), t0);
+      } else if (lang === 'sql') {
+        runSql(currentFile().content, t0);
+      } else if (lang === 'json') {
+        showConsole();
+        try {
+          var parsed = JSON.parse(currentFile().content);
+          var pretty = JSON.stringify(parsed, null, 2);
+          var keys = 0; (function count(o){ if (o && typeof o === 'object') Object.keys(o).forEach(function(k){ keys++; count(o[k]); }); })(parsed);
+          logLine('JSON valid. Total kunci/properti: ' + keys + '.', 'log');
+          logLine('Hasil format rapi:', 'sys');
+          logLine(pretty, 'log');
+          setStatus('JSON valid ✓', 'ok');
+        } catch (err) {
+          setStatus('JSON tidak valid', 'err');
+          logLine('JSON tidak valid: ' + err.message, 'err');
+          logLine('Petunjuk: pastikan semua kunci memakai tanda petik ganda ("nama"), tidak ada koma di baris terakhir, dan kurung kurawal/ kurung siku tertutup lengkap. Tombol Lainnya → Format kode juga bisa membantu merapikan.', 'sys');
+        }
+        setRunning(false);
+        if (window.innerWidth <= 860) setMobileView('result');
+      }
+    }
+    function allJsCode(){ return state.files.filter(function(f){ var e = extOf(f.name); return e === 'js' || e === 'ts' || e === 'mjs'; }).map(function(f){ return f.content; }).join('\n'); }
+    $('runBtn').addEventListener('click', runCode);
+    $('runBtnMobile').addEventListener('click', runCode);
+
+    /* ================= Format ================= */
+    function formatCode(){
+      syncFromEditor();
+      var f = currentFile(); var ext = extOf(f.name); var out = null;
+      try {
+        if (ext === 'json') out = JSON.stringify(JSON.parse(f.content), null, 2);
+        else if (ext === 'js' || ext === 'ts' || ext === 'mjs') out = window.js_beautify ? js_beautify(f.content, { indent_size: 2 }) : null;
+        else if (ext === 'css') out = window.css_beautify ? css_beautify(f.content, { indent_size: 2 }) : null;
+        else if (ext === 'html' || ext === 'htm') out = window.html_beautify ? html_beautify(f.content, { indent_size: 2 }) : null;
+        else if (ext === 'sql') out = f.content.replace(/\s+/g, ' ').replace(/\b(SELECT|FROM|WHERE|JOIN|LEFT JOIN|INNER JOIN|GROUP BY|ORDER BY|LIMIT|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM|CREATE TABLE)\b/gi, function(m){ return '\n' + m.toUpperCase(); }).trim();
+      } catch (e) { toast('Format gagal: ' + e.message); return; }
+      if (out === null) { toast('Format otomatis tersedia untuk HTML, CSS, JavaScript, TypeScript, SQL, dan JSON.'); return; }
+      if (editor) editor.setValue(out); else { $('codeArea').value = out; currentFile().content = out; }
+      scheduleAutosave(); toast('Kode dirapikan.');
+    }
+    $('mFormat').addEventListener('click', function(){ closeMenu(); formatCode(); });
+
+    /* ================= Downloads ================= */
+    function downloadBlob(blob, name){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }
+    function safeName(s){ return (s || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'project'; }
+    $('mDownloadHtml').addEventListener('click', function(){
+      closeMenu(); syncFromEditor();
+      if (state.lang === 'web') {
+        downloadBlob(new Blob([buildWebDoc()], { type: 'text/html' }), safeName(state.projectName) + '.html');
+        toast('Satu file HTML diunduh — file ini bisa langsung jadi index.html di GitHub Pages.');
+      } else if (state.lang === 'javascript' || state.lang === 'typescript') {
+        var code = allJsCode().replace(/<\/script/gi, '<\\/script');
+        var page = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(state.projectName) + '</title></head><body><h1>' + esc(state.projectName) + '</h1><p>Hasil console.log tampil di bawah:</p><pre id="out"></pre><script>var out=document.getElementById("out");var asli=console.log;console.log=function(){var t=Array.prototype.map.call(arguments,function(a){return typeof a==="object"?JSON.stringify(a):String(a);}).join(" ");out.textContent+=t+"\\n";asli.apply(console,arguments);};<\/script><script>\n' + code + '\n<\/script></body></html>';
+        downloadBlob(new Blob([page], { type: 'text/html' }), safeName(state.projectName) + '.html');
+        toast('File HTML berisi program + penampil output diunduh.');
+      } else {
+        toast('Unduh 1 file HTML hanya untuk project Web/JavaScript. Untuk bahasa ini gunakan Unduh ZIP.');
+      }
+    });
+    $('mDownloadFile').addEventListener('click', function(){
+      closeMenu(); syncFromEditor();
+      downloadBlob(new Blob([currentFile().content], { type: 'text/plain' }), currentFile().name);
+      toast('File ' + currentFile().name + ' diunduh.');
+    });
+    $('mDownloadZip').addEventListener('click', function(){
+      closeMenu(); syncFromEditor();
+      if (!window.JSZip) { toast('Pustaka ZIP belum termuat — cek koneksi lalu coba lagi.'); return; }
+      var zip = new JSZip();
+      state.files.forEach(function(f){ zip.file(f.name, f.content); });
+      zip.file('README.txt', state.projectName + '\nBahasa: ' + LANGS[state.lang].label + '\nDibuat dengan Web Code Playground (versi statis GitHub Pages).\nUntuk project web: unggah index.html ke GitHub Pages untuk mempublikasikannya.');
+      zip.generateAsync({ type: 'blob' }).then(function(blob){
+        downloadBlob(blob, safeName(state.projectName) + '.zip'); toast('ZIP project diunduh (' + state.files.length + ' file).');
+      });
+    });
+
+    /* ================= Share via URL hash ================= */
+    function encodeShare(){
+      var payload = { n: state.projectName, l: state.lang, f: state.files.map(function(f){ return { n: f.name, c: f.content }; }) };
+      var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function decodeShare(s){
+      var b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    }
+    function updateShareLink(){
+      var base = $('shareBase').value.trim();
+      $('shareLink').textContent = (base ? base.split('#')[0] : '(isi alamat situs kamu di atas)') + '#bagi=' + encodeShare();
+    }
+    $('shareBtn').addEventListener('click', function(){
+      syncFromEditor();
+      $('shareBase').value = localStorage.getItem('wcp-gh-share-base') || '';
+      updateShareLink();
+      $('shareBack').classList.add('open');
+    });
+    $('shareBase').addEventListener('input', function(){
+      localStorage.setItem('wcp-gh-share-base', this.value.trim());
+      updateShareLink();
+    });
+    $('shareClose').addEventListener('click', function(){ $('shareBack').classList.remove('open'); });
+    $('shareCopy').addEventListener('click', function(){
+      var base = $('shareBase').value.trim();
+      if (!base) { toast('Isi dulu alamat GitHub Pages kamu (mis. https://username.github.io/repo/) agar tautannya lengkap.'); $('shareBase').focus(); return; }
+      var url = base.split('#')[0] + '#bagi=' + encodeShare();
+      function done(){ toast('Tautan berbagi disalin — kirim ke siapa saja, langsung terbuka tanpa login.'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url); done(); });
+      else { fallbackCopy(url); done(); }
+    });
+    function fallbackCopy(text){
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove();
+    }
+    function loadFromHash(){
+      var m = location.hash.match(/#bagi=([A-Za-z0-9\-_]+)/);
+      if (!m) return false;
+      try {
+        var p = decodeShare(m[1]);
+        if (!p || !p.f || !p.f.length || !LANGS[p.l]) return false;
+        state.lang = p.l; state.projectName = p.n || 'Project dari tautan'; state.projectId = null;
+        state.files = p.f.map(function(f){ return { name: f.n, content: f.c }; });
+        state.active = 0;
+        $('projectName').value = state.projectName; $('langSelect').value = state.lang;
+        $('stdinBox').value = defaultStdin(state.lang);
+        toast('Project dari tautan berbagi dimuat — ini salinan, perubahanmu tidak mengubah milik pengirim.');
+        return true;
+      } catch (e) { return false; }
+    }
+
+    /* ================= Menu Lainnya ================= */
+    function closeMenu(){ $('moreMenu').classList.remove('open'); }
+    $('moreBtn').addEventListener('click', function(e){ e.stopPropagation(); $('moreMenu').classList.toggle('open'); });
+    document.addEventListener('click', function(e){ if (!$('moreMenu').contains(e.target)) closeMenu(); });
+    $('mGithub').addEventListener('click', function(){ closeMenu(); $('ghBack').classList.add('open'); });
+    $('ghClose').addEventListener('click', function(){ $('ghBack').classList.remove('open'); });
+    document.querySelectorAll('.modal-back').forEach(function(b){
+      b.addEventListener('click', function(e){ if (e.target === b) b.classList.remove('open'); });
+    });
+
+    /* ================= Mobile switch & splitter ================= */
+    function setMobileView(v){
+      $('workspace').setAttribute('data-mobile', v);
+      $('mobCode').setAttribute('aria-pressed', v === 'code' ? 'true' : 'false');
+      $('mobResult').setAttribute('aria-pressed', v === 'result' ? 'true' : 'false');
+      if (v === 'code' && editor) setTimeout(function(){ editor.refresh(); }, 40);
+    }
+    $('mobCode').addEventListener('click', function(){ setMobileView('code'); });
+    $('mobResult').addEventListener('click', function(){ setMobileView('result'); });
+    (function(){
+      var sp = $('splitter'), ws = $('workspace'), drag = false;
+      sp.addEventListener('pointerdown', function(e){ drag = true; sp.setPointerCapture(e.pointerId); });
+      sp.addEventListener('pointermove', function(e){
+        if (!drag) return;
+        var r = ws.getBoundingClientRect();
+        var pct = Math.min(78, Math.max(22, (e.clientX - r.left) / r.width * 100));
+        document.querySelector('.pane-editor').style.flex = '0 0 ' + pct + '%';
+        document.querySelector('.pane-output').style.flex = '1 1 auto';
+        if (editor) editor.refresh();
+      });
+      sp.addEventListener('pointerup', function(){ drag = false; });
+    })();
+    $('stdinBox').addEventListener('input', scheduleAutosave);
+
+    /* ================= Init ================= */
+    function init(){
+      var shared = loadFromHash();
+      if (!shared) {
+        var drafts = {};
+        try { drafts = JSON.parse(localStorage.getItem(LS_DRAFTS) || '{}'); } catch (e) {}
+        var d = drafts[state.lang];
+        if (d && d.files && d.files.length) {
+          state.files = cloneFiles(d.files); state.active = Math.min(d.active || 0, state.files.length - 1);
+          state.projectName = d.projectName || 'Project Tanpa Judul'; state.projectId = d.projectId || null;
+          $('stdinBox').value = d.stdin || defaultStdin(state.lang);
+        } else {
+          $('stdinBox').value = defaultStdin(state.lang);
+        }
+        $('projectName').value = state.projectName;
+      }
+      if (typeof CodeMirror !== 'undefined') {
+        editor = CodeMirror.fromTextArea($('codeArea'), {
+          lineNumbers: true, indentUnit: 2, tabSize: 2, indentWithTabs: false,
+          autoCloseBrackets: true, matchBrackets: true, lineWrapping: false,
+          extraKeys: {
+            'Ctrl-Enter': function(){ runCode(); },
+            'Cmd-Enter': function(){ runCode(); },
+            'Ctrl-S': function(cm){ saveProject(); },
+            'Cmd-S': function(cm){ saveProject(); },
+            'Shift-Alt-F': function(){ formatCode(); }
+          }
+        });
+        editor.on('change', scheduleAutosave);
+      } else {
+        usingFallback = true;
+        $('codeArea').addEventListener('input', scheduleAutosave);
+        $('codeArea').addEventListener('keydown', function(e){
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') runCode();
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
+        });
+      }
+      applyTheme(localStorage.getItem(LS_THEME) || '');
+      onLangUi(); loadIntoEditor(); renderTemplates();
+      setStatus('Siap — tekan Jalankan', '');
+      if (state.lang === 'web') setTimeout(runCode, 250);
+    }
+    init();
+    </script>
+  </body>
+</html>
