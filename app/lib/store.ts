@@ -68,7 +68,7 @@ function seedState(): AppState {
 }
 
 /**
- * Migrasi dataset seed lama -> organik v2. Jalan SEKALI saat
+ * Migrasi dataset seed lama -> organik terbaru. Jalan SEKALI saat
  * loadState menemukan seedVersion lebih lama (state live lama
  * tidak punya field ini = versi 1).
  *
