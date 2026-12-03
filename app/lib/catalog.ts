@@ -25,7 +25,7 @@ export const LANGUAGES: LanguageDef[] = [
   {
     id: "website",
     name: "Website",
-    icon: "🌐",
+    icon: "</>",
     color: "#E34F26",
     runnable: true,
     popular: true,
@@ -132,7 +132,7 @@ daftar.forEach((s: Siswa) => {
   {
     id: "python",
     name: "Python",
-    icon: "🐍",
+    icon: "Py",
     color: "#3776AB",
     runnable: true,
     popular: true,
@@ -157,7 +157,7 @@ print("3 + 4 =", tambah(3, 4))`,
   {
     id: "sql",
     name: "SQL",
-    icon: "🗄️",
+    icon: "SQL",
     color: "#336791",
     runnable: true,
     starter: [
@@ -246,7 +246,7 @@ int main() {
   {
     id: "php",
     name: "PHP",
-    icon: "🐘",
+    icon: "php",
     color: "#777BB4",
     runnable: true,
     execution: "server",
@@ -267,7 +267,7 @@ for ($i = 1; $i <= 5; $i++) {
   {
     id: "java",
     name: "Java",
-    icon: "☕",
+    icon: "Java",
     color: "#B07219",
     runnable: true,
     execution: "server",

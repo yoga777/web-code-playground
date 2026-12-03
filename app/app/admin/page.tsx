@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IconEye, IconHeartFilled, IconLock } from "@/components/icons";
 
 export default function AdminPage() {
   const [data, setData] = useState<any>(null);
@@ -32,7 +33,7 @@ export default function AdminPage() {
     return (
       <main className="wrap">
         <div className="empty">
-          <p>🔒 {error}</p>
+          <p><span className="ic" style={{ verticalAlign: "-4px" }}><IconLock /></span> {error}</p>
           <p style={{ fontSize: 14 }}>Halaman ini hanya untuk admin. Masuk dengan akun admin@demo.id.</p>
           <Link href="/login" className="btn btn-primary">Masuk sebagai Admin</Link>
         </div>
@@ -105,11 +106,11 @@ export default function AdminPage() {
           </span>
           <span className="nums">
             <span className="num">
-              <span className="ic" aria-hidden="true">👁</span>
+              <span className="ic"><IconEye /></span>
               {p.views}
             </span>
             <span className="num">
-              <span className="ic" aria-hidden="true">❤️</span>
+              <span className="ic"><IconHeartFilled /></span>
               {p.likes}
             </span>
           </span>

@@ -17,6 +17,7 @@ import {
   type SqlTable,
 } from "./runner";
 import { loadTheme, EDITOR_THEMES } from "@/lib/themeClient";
+import { IconPlay } from "@/components/icons";
 
 const CM_BASE = "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16";
 const CM_SCRIPTS = [
@@ -299,7 +300,7 @@ export default function HeroPlayground() {
           ))}
         </div>
         <button className="btn btn-run hp-run" onClick={jalankan} disabled={running || !cmReady}>
-          <span className="ic" aria-hidden="true">▶</span> {running ? "Berjalan…" : "Jalankan"}
+          <span className="ic"><IconPlay /></span> {running ? "Berjalan…" : "Jalankan"}
         </button>
       </div>
 
@@ -316,7 +317,7 @@ export default function HeroPlayground() {
         <div className="hp-out-body">
           {out.type === "idle" && (
             <p className="hp-placeholder">
-              Ubah kode di atas sesukamu, lalu tekan <b>▶ Jalankan</b> — hasilnya muncul di sini.
+              Ubah kode di atas sesukamu, lalu tekan <b>Jalankan</b> — hasilnya muncul di sini.
               Tanpa daftar, tanpa instal.
             </p>
           )}

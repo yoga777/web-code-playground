@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { loadTheme, saveTheme, applyTheme, normalizeTheme } from "@/lib/themeClient";
 import type { ThemePrefs } from "@/lib/types";
+import { IconMoon, IconSun } from "@/components/icons";
 
 interface MeUser {
   id: string;
@@ -90,11 +91,11 @@ export default function Header() {
             >
               {theme.mode === "gelap" ? (
                 <>
-                  <span className="ic" aria-hidden="true">🌙</span> Gelap
+                  <span className="ic"><IconMoon /></span> Gelap
                 </>
               ) : (
                 <>
-                  <span className="ic" aria-hidden="true">☀️</span> Terang
+                  <span className="ic"><IconSun /></span> Terang
                 </>
               )}
             </button>

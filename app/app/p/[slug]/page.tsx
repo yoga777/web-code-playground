@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Editor, { type EditorProject } from "@/components/Editor";
+import { IconEye, IconHeartFilled, IconAlert, IconArrowLeft } from "@/components/icons";
 
 export default function PublicPage() {
   const params = useParams<{ slug: string }>();
@@ -22,9 +23,9 @@ export default function PublicPage() {
     return (
       <main className="wrap">
         <div className="empty">
-          <p>❌ {error}</p>
+          <p><span className="ic" style={{ verticalAlign: "-4px" }}><IconAlert /></span> {error}</p>
           <a href="/" className="btn">
-            <span className="ic" aria-hidden="true">←</span> Kembali ke daftar
+            <span className="ic"><IconArrowLeft /></span> Kembali ke daftar
           </a>
         </div>
       </main>
@@ -37,12 +38,12 @@ export default function PublicPage() {
         <p style={{ color: "var(--muted)", fontSize: 14, margin: 0 }}>
           Dibuat oleh <b>{project.ownerName}</b> ·{" "}
           <span className="num">
-            <span className="ic" aria-hidden="true">👁</span>
+            <span className="ic"><IconEye /></span>
             {project.views} dilihat
           </span>{" "}
           ·{" "}
           <span className="num">
-            <span className="ic" aria-hidden="true">❤️</span>
+            <span className="ic"><IconHeartFilled /></span>
             {project.likes} suka
           </span>
           {project.mine ? " · Ini project Anda — silakan edit langsung." : " · Mode lihat — pakai menu Lainnya → Duplikat/Fork untuk menyalin & mengedit."}

@@ -17,6 +17,7 @@ import {
 } from "./runner";
 import { loadTheme, EDITOR_THEMES } from "@/lib/themeClient";
 import { languageDef } from "@/lib/catalog";
+import { IconPlay, IconSave, IconBook, IconShare, IconCopy, IconGlobe, IconTrash, IconHeart, IconHeartFilled, IconEye, IconChevronDown, IconServer, IconArrowLeft } from "@/components/icons";
 
 export interface EditorProject {
   id: string;
@@ -398,7 +399,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
     <div className="editor-shell">
       <div className="editor-topbar">
         <button className="back-btn" onClick={() => router.back()} aria-label="Kembali" title="Kembali">
-          ←
+          <span className="ic" style={{ width: 22, height: 22 }}><IconArrowLeft /></span>
         </button>
         <Link href="/" className="logo" style={{ flex: "0 0 auto" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -428,19 +429,19 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
               aria-label="Visibilitas"
               title="Publik: tampil di daftar & bisa dibuka siapa saja"
             >
-              <option value="public">🌍 Publik</option>
-              <option value="unlisted">🔗 Unlisted</option>
-              <option value="private">🔒 Privat</option>
+              <option value="public">Publik</option>
+              <option value="unlisted">Unlisted</option>
+              <option value="private">Privat</option>
             </select>
             <span className="save-status">
               {saveStatus === "menyimpan" && "Menyimpan…"}
-              {saveStatus === "tersimpan" && "Tersimpan di server ✓"}
+              {saveStatus === "tersimpan" && "Tersimpan di server"}
               {saveStatus === "gagal" && "Gagal menyimpan — coba lagi"}
             </span>
           </>
         )}
         <button className="btn btn-small" onClick={toggleLike} aria-label="Suka">
-          <span className="ic" aria-hidden="true">{liked ? "❤️" : "🤍"}</span> {likes}
+          <span className="ic">{liked ? <IconHeartFilled /> : <IconHeart />}</span> {likes}
         </button>
       </div>
 
@@ -448,7 +449,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <h3>
-              <span className="ic" aria-hidden="true">❤️</span> Masuk untuk menyukai
+              <span className="ic"><IconHeart /></span> Masuk untuk menyukai
             </h3>
             <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
             <div className="modal-actions">
@@ -468,19 +469,19 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
 
       <div className="editor-topbar" style={{ borderTop: "none", paddingTop: 0 }}>
         <button className="btn btn-run" onClick={jalankan} disabled={!runnable || running}>
-          <span className="ic" aria-hidden="true">▶</span>{" "}
+          <span className="ic"><IconPlay /></span>{" "}
           {running ? (serverRun ? "Menjalankan di server…" : "Berjalan…") : "Jalankan"}
         </button>
         {!readOnly && (
           <button className="btn" onClick={() => saveNow()}>
-            <span className="ic" aria-hidden="true">💾</span> Simpan
+            <span className="ic"><IconSave /></span> Simpan
           </button>
         )}
         <Link href="/template" className="btn">
-          <span className="ic" aria-hidden="true">📚</span> Template
+          <span className="ic"><IconBook /></span> Template
         </Link>
         <button className="btn" onClick={bagikan}>
-          <span className="ic" aria-hidden="true">🔗</span> Bagikan
+          <span className="ic"><IconShare /></span> Bagikan
         </button>
         <label style={{ fontSize: 13, color: "var(--muted)" }}>
           Tema editor{" "}
@@ -503,7 +504,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
         </label>
         <details style={{ position: "relative" }}>
           <summary className="btn" style={{ listStyle: "none" }}>
-            Lainnya <span className="ic" aria-hidden="true">▾</span>
+            Lainnya <span className="ic"><IconChevronDown /></span>
           </summary>
           <div
             style={{
@@ -513,14 +514,14 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
             }}
           >
             <button className="btn" onClick={duplikat}>
-              <span className="ic" aria-hidden="true">⧉</span> Duplikat / Fork
+              <span className="ic"><IconCopy /></span> Duplikat / Fork
             </button>
             <Link href={`/p/${project.slug}`} className="btn">
-              <span className="ic" aria-hidden="true">🌍</span> Buka halaman publik
+              <span className="ic"><IconGlobe /></span> Buka halaman publik
             </Link>
             {!readOnly && (
               <button className="btn btn-danger" onClick={hapus}>
-                <span className="ic" aria-hidden="true">🗑️</span> Hapus project
+                <span className="ic"><IconTrash /></span> Hapus project
               </button>
             )}
           </div>
@@ -528,10 +529,13 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
       </div>
 
       {serverRun && (
-        <div className="notice">
-          ☁️ Bahasa {langDef?.name} dijalankan di <b>server eksekusi publik</b>, bukan di browsermu — batas
-          waktu 10 detik setiap kali menjalankan. Bila programmu membaca masukan, isi kolom Input (stdin) di
-          bawah editor sebelum menekan Jalankan.
+        <div className="notice" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span className="ic"><IconServer /></span>
+          <span>
+            Bahasa {langDef?.name} dijalankan di <b>server eksekusi publik</b>, bukan di browsermu — batas
+            waktu 10 detik setiap kali menjalankan. Bila programmu membaca masukan, isi kolom Input (stdin) di
+            bawah editor sebelum menekan Jalankan.
+          </span>
         </div>
       )}
 
@@ -576,12 +580,12 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
             Hasil
             <span className="num-group" style={{ marginLeft: "auto", fontWeight: 400, color: "var(--muted)", fontSize: 13 }}>
               <span className="num">
-                <span className="ic" aria-hidden="true">👁</span>
+                <span className="ic"><IconEye /></span>
                 {project.views}
               </span>
               ·
               <span className="num">
-                <span className="ic" aria-hidden="true">❤️</span>
+                <span className="ic"><IconHeartFilled /></span>
                 {likes}
               </span>
             </span>
@@ -592,12 +596,12 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
                 ref={iframeRef}
                 title="Pratinjau"
                 sandbox="allow-scripts"
-                srcDoc={srcDoc || `<p style='font-family:sans-serif;color:${appMode === "gelap" ? "#9db0c8" : "#666"};padding:16px'>Tekan ▶ Jalankan untuk melihat hasil.</p>`}
+                srcDoc={srcDoc || `<p style='font-family:sans-serif;color:${appMode === "gelap" ? "#9db0c8" : "#666"};padding:16px'>Tekan Jalankan untuk melihat hasil.</p>`}
               />
             )}
             {outputMode === "console" && (
               <div className="console-out">
-                {consoleLines.length === 0 && <span style={{ color: "var(--muted)" }}>Tekan ▶ Jalankan untuk melihat hasil.</span>}
+                {consoleLines.length === 0 && <span style={{ color: "var(--muted)" }}>Tekan Jalankan untuk melihat hasil.</span>}
                 {consoleLines.map((l, i) => (
                   <div key={i} className={l.error ? "err" : ""}>
                     {l.teks}
@@ -610,7 +614,7 @@ export default function Editor({ project, readOnly = false }: { project: EditorP
             )}
             {outputMode === "sql" && (
               <div>
-                {sqlTables.length === 0 && <p style={{ padding: 12, color: "var(--muted)" }}>Tekan ▶ Jalankan untuk melihat hasil query.</p>}
+                {sqlTables.length === 0 && <p style={{ padding: 12, color: "var(--muted)" }}>Tekan Jalankan untuk melihat hasil query.</p>}
                 {sqlTables.map((t, i) => (
                   <table className="sql-table" key={i}>
                     <thead>

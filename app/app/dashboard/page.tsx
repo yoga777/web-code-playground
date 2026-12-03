@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IconEye, IconHeartFilled } from "@/components/icons";
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
@@ -64,11 +65,11 @@ export default function DashboardPage() {
             </span>
             <span className="nums">
               <span className="num">
-                <span className="ic" aria-hidden="true">👁</span>
+                <span className="ic"><IconEye /></span>
                 {p.views}
               </span>
               <span className="num">
-                <span className="ic" aria-hidden="true">❤️</span>
+                <span className="ic"><IconHeartFilled /></span>
                 {p.likes}
               </span>
             </span>

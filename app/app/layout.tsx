@@ -28,16 +28,16 @@ const fontMono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const TITLE = "Web Code Playground — Tulis & Jalankan Kode Online Gratis (HTML, CSS, JS, Python, SQL)";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://web-code-playground.yogalab.my.id").replace(/\/$/, "");
+const TITLE = "Web Code Playground — Tulis & Jalankan Kode Online Gratis (11 Bahasa)";
 const DESC =
-  "Playground kode online gratis dan ramah pemula: tulis & jalankan HTML, CSS, JavaScript, Python, dan SQL langsung di browser. Tanpa instal, tanpa biaya — semua fitur gratis.";
+  "Playground kode online gratis: tulis & jalankan Website, JavaScript, TypeScript, Python, SQL, PHP, Java, C, C++, dan Go langsung di browser. Ada contoh komponen siap pakai (slider, modal, utilitas) untuk dipelajari & di-fork. Tanpa instal, tanpa biaya.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: TITLE,
+  title: { default: TITLE, template: "%s — Web Code Playground" },
   description: DESC,
-  keywords: ["code playground", "jalankan kode online", "editor kode online", "belajar coding", "html css js online", "python online", "sql online"],
+  keywords: ["code playground", "jalankan kode online", "editor kode online", "belajar coding", "html css js online", "python online", "sql online", "php online", "java online", "golang online", "c++ online", "typescript online", "komponen slider html", "contoh kode siap pakai"],
   robots: { index: true, follow: true },
   other: { "page-type": "software", "site-kind": "software" },
   alternates: { canonical: SITE_URL + "/" },
@@ -55,26 +55,38 @@ export const metadata: Metadata = {
     siteName: "Web Code Playground",
     title: TITLE,
     description: DESC,
-    images: [{ url: "/favicon.svg", width: 1200, height: 630, alt: "Web Code Playground" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Web Code Playground — tulis & jalankan kode online gratis" }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESC,
-    images: ["/favicon.svg"],
+    images: ["/opengraph-image"],
   },
 };
 
 const JSON_LD = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Web Code Playground",
-  url: SITE_URL + "/",
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "Web",
-  inLanguage: "id",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
-  description: DESC,
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Web Code Playground",
+      url: SITE_URL + "/",
+      inLanguage: "id",
+      description: DESC,
+    },
+    {
+      "@type": "WebApplication",
+      name: "Web Code Playground",
+      url: SITE_URL + "/",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web",
+      inLanguage: "id",
+      browserRequirements: "Memerlukan browser modern dengan JavaScript",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
+      description: DESC,
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

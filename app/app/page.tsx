@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGUAGES } from "@/lib/catalog";
 import HeroPlayground from "@/components/HeroPlayground";
+import { IconPlus, IconBook, IconAlert, IconTrending, IconClock, IconUser, IconLock, IconLink, IconEye, IconHeart, IconHeartFilled, IconArrowLeft, IconArrowRight } from "@/components/icons";
 
 interface Row {
   id: string;
@@ -18,15 +19,6 @@ interface Row {
   isExample: boolean;
   visibility: string;
   updatedAt: string;
-  files?: { name: string; content: string }[];
-}
-
-/** Cuplikan kode singkat untuk pratinjau baris daftar: 4 baris bermakna
- *  pertama dari file utama (komentar pembuka dilewati bila menumpuk). */
-function cuplikan(row: Row): string {
-  const isi = row.files?.[0]?.content || "";
-  const baris = isi.split("\n").map((b) => b.replace(/\s+$/, "")).filter((b) => b.trim());
-  return baris.slice(0, 4).join("\n");
 }
 
 function DaftarIsi() {
@@ -161,23 +153,23 @@ function DaftarIsi() {
         <div className="hero-grid">
           <div className="hero-copy">
             <span className="kicker">Playground kode gratis</span>
-            <h1>Tulis & Jalankan Kode, Langsung di Browser 🚀</h1>
+            <h1>Tulis & Jalankan Kode, Langsung di Browser</h1>
             <p>
               Coba sendiri di editor mini di samping: ubah kodenya, tekan Jalankan, lihat hasilnya.
               12 bahasa — semuanya bisa dijalankan. Tanpa instal, tanpa biaya, tanpa daftar dulu.
             </p>
             <div className="hero-ctas">
               <Link href="/bahasa" className="btn btn-primary btn-lg">
-                <span className="ic" aria-hidden="true">+</span> Code Baru
+                <span className="ic"><IconPlus /></span> Code Baru
               </Link>
               <Link href="/template" className="btn btn-lg">
-                <span className="ic" aria-hidden="true">📚</span> Lihat Template
+                <span className="ic"><IconBook /></span> Lihat Template
               </Link>
             </div>
             <p className="hero-note">Project tersimpan di server, bisa dibagikan lewat tautan, dan di-fork siapa saja.</p>
             {maintenance && (
-              <div className="notice" style={{ marginTop: 16, borderRadius: 10 }}>
-                🔧 Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
+              <div className="notice" style={{ marginTop: 16, borderRadius: 10, display: "flex", gap: 8, alignItems: "center" }}>
+                <span className="ic"><IconAlert /></span> Situs sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.
               </div>
             )}
           </div>
@@ -244,13 +236,13 @@ function DaftarIsi() {
 
       <div className="tabs enter enter-2" role="tablist">
         <button className={tab === "trending" ? "active" : ""} onClick={() => { setTab("trending"); setPage(1); }}>
-          <span className="ic" aria-hidden="true">🔥</span> Trending
+          <span className="ic"><IconTrending /></span> Trending
         </button>
         <button className={tab === "terbaru" ? "active" : ""} onClick={() => { setTab("terbaru"); setPage(1); }}>
-          <span className="ic" aria-hidden="true">🕒</span> Terbaru
+          <span className="ic"><IconClock /></span> Terbaru
         </button>
         <button className={tab === "mine" ? "active" : ""} onClick={() => { setTab("mine"); setPage(1); }}>
-          <span className="ic" aria-hidden="true">👤</span> Coding saya
+          <span className="ic"><IconUser /></span> Coding saya
         </button>
       </div>
 
@@ -262,7 +254,7 @@ function DaftarIsi() {
             <>
               <p>Belum ada Code yang kamu buat.</p>
               <Link href="/bahasa" className="btn btn-primary">
-                <span className="ic" aria-hidden="true">+</span> Buat Code Pertama
+                <span className="ic"><IconPlus /></span> Buat Code Pertama
               </Link>
             </>
           ) : (
@@ -286,12 +278,12 @@ function DaftarIsi() {
                 <span className="lang-badge" style={{ background: def?.color || "#666" }}>
                   {def?.icon || "?"}
                 </span>
-                <span className="row-main">
+                <span>
                   <span className="title">{row.title}</span>{" "}
                   {row.mine && <span className="badge">Punya saya</span>}{" "}
                   {tab === "mine" && row.visibility !== "public" && (
                     <span className="badge">
-                      <span className="ic" aria-hidden="true">{row.visibility === "private" ? "🔒" : "🔗"}</span>
+                      <span className="ic">{row.visibility === "private" ? <IconLock /> : <IconLink />}</span>
                       {row.visibility === "private" ? "Privat" : "Unlisted"}
                     </span>
                   )}
@@ -299,11 +291,10 @@ function DaftarIsi() {
                   <span className="meta">
                     {def?.name} · oleh {row.ownerName} · {new Date(row.updatedAt).toLocaleDateString("id-ID")}
                   </span>
-                  {cuplikan(row) && <span className="row-snippet">{cuplikan(row)}</span>}
                 </span>
                 <span className="nums">
                   <span className="num" title="Dilihat">
-                    <span className="ic" aria-hidden="true">👁</span>
+                    <span className="ic"><IconEye /></span>
                     {row.views}
                   </span>
                   <button
@@ -312,7 +303,7 @@ function DaftarIsi() {
                     title="Suka"
                     aria-label="Suka"
                   >
-                    <span className="ic" aria-hidden="true">{row.liked ? "❤️" : "🤍"}</span>
+                    <span className="ic">{row.liked ? <IconHeartFilled /> : <IconHeart />}</span>
                     {row.likes}
                   </button>
                 </span>
@@ -321,13 +312,13 @@ function DaftarIsi() {
           })}
           <div className="pagination">
             <button className="btn btn-small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              <span className="ic" aria-hidden="true">←</span> Sebelumnya
+              <span className="ic"><IconArrowLeft /></span> Sebelumnya
             </button>
             <span className="page-info">
               Halaman {page} dari {pages} · {total} code
             </span>
             <button className="btn btn-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-              Berikutnya <span className="ic" aria-hidden="true">→</span>
+              Berikutnya <span className="ic"><IconArrowRight /></span>
             </button>
           </div>
         </div>
@@ -337,7 +328,7 @@ function DaftarIsi() {
         <div className="modal-overlay" onClick={() => setLikePrompt(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <h3>
-              <span className="ic" aria-hidden="true">❤️</span> Masuk untuk menyukai
+              <span className="ic"><IconHeart /></span> Masuk untuk menyukai
             </h3>
             <p>Masuk dulu untuk menyukai code ini. Sukamu akan tersimpan di akunmu dan ikut terhitung di statistik.</p>
             <div className="modal-actions">
