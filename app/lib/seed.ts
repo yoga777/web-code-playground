@@ -6,7 +6,7 @@ import { DEFAULT_THEME } from "./types";
 // Seed ORGANIK v3 — dataset contoh yang terasa seperti komunitas
 // sungguhan, tapi isinya kini kode SIAP PAKAI untuk developer:
 // komponen UI (slider, modal, navbar), utilitas, dan pola data
-// untuk SEMUA bahasa (2 contoh per bahasa, 22 project). Penulis
+// untuk SEMUA bahasa (4 contoh per bahasa, 44 project). Penulis
 // beragam, tanggal menyebar, views/likes ekor panjang.
 //
 // Semua nilai RANCANGAN (deterministik): angka views/likes dan
@@ -21,7 +21,7 @@ import { DEFAULT_THEME } from "./types";
 // pun, dan alamat emailnya fiktif.
 // ============================================================
 
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 const DAY = 86400000;
 
@@ -1851,6 +1851,1722 @@ func main() {
       },
     ],
   },
+  {
+    id: "seed_p_23",
+    slug: "komponen-navbar-responsif-hamburger",
+    owner: "seed_u_putri",
+    title: "Komponen Navbar Responsif + Menu Hamburger",
+    language: "website",
+    views: 254,
+    likes: 15,
+    likeShift: 11,
+    createdDaysAgo: 21,
+    createdHour: 2,
+    updatedDaysAgo: 10,
+    updatedHour: 5,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navbar Responsif</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="logo" href="#">TokoKu</a>
+    <button class="hamburger" id="btnMenu" aria-label="Buka menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="menu" id="menu">
+      <li><a href="#" class="aktif">Beranda</a></li>
+      <li><a href="#">Produk</a></li>
+      <li><a href="#">Promo</a></li>
+      <li><a href="#">Tentang</a></li>
+      <li><a href="#" class="btn-masuk">Masuk</a></li>
+    </ul>
+  </nav>
+
+  <main class="isi">
+    <h1>Navbar Responsif</h1>
+    <p>Perkecil lebar jendela (atau buka di HP) — menu berubah jadi tombol
+       hamburger. Klik link untuk melihat status aktifnya berpindah.</p>
+    <p>Kode ini tinggal salin ke project-mu: satu file HTML, satu CSS,
+       dan sedikit JavaScript untuk tombolnya.</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7fb; color: #1f2430; }
+
+.navbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; background: #ffffff; border-bottom: 1px solid #e3e6ee;
+}
+.logo { font-size: 20px; font-weight: 800; color: #2563eb; text-decoration: none; }
+
+.menu { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.menu a {
+  display: block; padding: 8px 12px; border-radius: 8px;
+  color: #3c4356; text-decoration: none; font-weight: 600; font-size: 15px;
+}
+.menu a:hover { background: #eef2ff; color: #2563eb; }
+.menu a.aktif { background: #2563eb; color: #ffffff; }
+.menu a.btn-masuk { border: 2px solid #2563eb; color: #2563eb; }
+.menu a.btn-masuk:hover { background: #2563eb; color: #ffffff; }
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: 0; cursor: pointer; padding: 8px;
+}
+.hamburger span { width: 24px; height: 3px; border-radius: 2px; background: #1f2430; }
+
+.isi { max-width: 720px; margin: 0 auto; padding: 32px 20px; line-height: 1.7; }
+
+/* Di layar kecil: menu disembunyikan, hamburger muncul */
+@media (max-width: 640px) {
+  .hamburger { display: flex; }
+  .menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    background: #ffffff; padding: 10px; border-bottom: 1px solid #e3e6ee;
+  }
+  .menu.terbuka { display: flex; }
+  .menu a { padding: 12px; }
+}`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Navbar responsif: tombol hamburger membuka/menutup menu di HP,
+// klik link memindahkan status "aktif" dan menutup menu lagi.
+
+var btnMenu = document.getElementById("btnMenu");
+var menu = document.getElementById("menu");
+
+btnMenu.addEventListener("click", function () {
+  var terbuka = menu.classList.toggle("terbuka");
+  btnMenu.setAttribute("aria-expanded", terbuka ? "true" : "false");
+});
+
+menu.addEventListener("click", function (e) {
+  if (e.target.tagName !== "A") return;
+  var semua = menu.querySelectorAll("a");
+  for (var i = 0; i < semua.length; i++) semua[i].classList.remove("aktif");
+  e.target.classList.add("aktif");
+  menu.classList.remove("terbuka");
+  btnMenu.setAttribute("aria-expanded", "false");
+});`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_24",
+    slug: "toko-mini-kartu-produk-keranjang",
+    owner: "seed_u_rina",
+    title: "Toko Mini: Kartu Produk + Keranjang Belanja",
+    language: "website",
+    views: 226,
+    likes: 13,
+    likeShift: 12,
+    createdDaysAgo: 19,
+    createdHour: 6,
+    updatedDaysAgo: 9,
+    updatedHour: 2,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Mini</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="kepala">
+    <h1>Toko Mini</h1>
+    <div class="ringkas">
+      Keranjang: <b id="jumlahItem">0 item</b> · Total: <b id="totalHarga">Rp0</b>
+    </div>
+  </header>
+
+  <main class="tata">
+    <section>
+      <div class="grid" id="gridProduk"></div>
+    </section>
+    <aside class="panel">
+      <h2>Isi Keranjang</h2>
+      <ul id="isiKeranjang" class="isi-list"></ul>
+      <p class="kosong" id="teksKosong">Masih kosong — klik "+ Keranjang" pada produk.</p>
+      <hr>
+      <p>Total bayar: <b id="totalBayar">Rp0</b></p>
+      <button id="btnBersihkan" class="btn-bersih">Kosongkan</button>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7fb; color: #1f2430; }
+.kepala {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 16px 20px; background: #ffffff; border-bottom: 1px solid #e3e6ee;
+}
+.kepala h1 { margin: 0; font-size: 22px; }
+.tata { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 16px 20px; align-items: start; }
+@media (max-width: 760px) { .tata { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.kartu { background: #ffffff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 14px; }
+.kartu .emoji { font-size: 34px; }
+.kartu h3 { margin: 8px 0 4px; font-size: 16px; }
+.kartu .harga { color: #2563eb; font-weight: 800; margin: 0 0 10px; }
+.kartu button {
+  width: 100%; padding: 9px; border: 0; border-radius: 8px; cursor: pointer;
+  background: #2563eb; color: #ffffff; font-weight: 700;
+}
+.kartu button:hover { background: #1d4ed8; }
+.panel { background: #ffffff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 16px; }
+.panel h2 { margin-top: 0; font-size: 18px; }
+.isi-list { list-style: none; margin: 0; padding: 0; }
+.isi-list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e3e6ee; font-size: 14px; }
+.isi-list button { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 6px; cursor: pointer; padding: 2px 8px; font-weight: 700; }
+.kosong { color: #6b7280; font-size: 14px; }
+.btn-bersih { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #d1d5db; background: #ffffff; cursor: pointer; font-weight: 700; }`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Toko mini: daftar produk dirender dari data, keranjang bisa
+// ditambah/dihapus per item, total dihitung otomatis.
+
+var PRODUK = [
+  { id: 1, nama: "Kopi Tubruk 200g", harga: 18000, emoji: "☕" },
+  { id: 2, nama: "Teh Melati 100g", harga: 12000, emoji: "🍵" },
+  { id: 3, nama: "Roti Bakar Cokelat", harga: 15000, emoji: "🍞" },
+  { id: 4, nama: "Mie Instan Goreng", harga: 3500, emoji: "🍜" },
+  { id: 5, nama: "Susu Segar 1L", harga: 21000, emoji: "🥛" },
+  { id: 6, nama: "Telur Ayam 10 pcs", harga: 26000, emoji: "🥚" }
+];
+
+var keranjang = []; // isinya id produk, boleh berulang
+
+function rupiah(n) {
+  return "Rp" + String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+}
+
+function gambarProduk() {
+  var grid = document.getElementById("gridProduk");
+  grid.innerHTML = "";
+  PRODUK.forEach(function (p) {
+    var kartu = document.createElement("div");
+    kartu.className = "kartu";
+    kartu.innerHTML =
+      '<div class="emoji">' + p.emoji + "</div>" +
+      "<h3>" + p.nama + "</h3>" +
+      '<p class="harga">' + rupiah(p.harga) + "</p>";
+    var tombol = document.createElement("button");
+    tombol.textContent = "+ Keranjang";
+    tombol.addEventListener("click", function () {
+      keranjang.push(p.id);
+      gambarKeranjang();
+    });
+    kartu.appendChild(tombol);
+    grid.appendChild(kartu);
+  });
+}
+
+function gambarKeranjang() {
+  var daftar = document.getElementById("isiKeranjang");
+  daftar.innerHTML = "";
+  var total = 0;
+  keranjang.forEach(function (id, idx) {
+    var p = PRODUK.find(function (x) { return x.id === id; });
+    total += p.harga;
+    var li = document.createElement("li");
+    li.innerHTML = "<span>" + p.nama + "</span><span>" + rupiah(p.harga) + "</span>";
+    var hapus = document.createElement("button");
+    hapus.textContent = "✕";
+    hapus.title = "Hapus item ini";
+    hapus.addEventListener("click", function () {
+      keranjang.splice(idx, 1);
+      gambarKeranjang();
+    });
+    li.appendChild(hapus);
+    daftar.appendChild(li);
+  });
+  document.getElementById("teksKosong").style.display = keranjang.length ? "none" : "block";
+  document.getElementById("jumlahItem").textContent = keranjang.length + " item";
+  document.getElementById("totalHarga").textContent = rupiah(total);
+  document.getElementById("totalBayar").textContent = rupiah(total);
+}
+
+document.getElementById("btnBersihkan").addEventListener("click", function () {
+  keranjang = [];
+  gambarKeranjang();
+});
+
+gambarProduk();
+gambarKeranjang();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_25",
+    slug: "javascript-validasi-form-email-password-hp",
+    owner: "seed_u_andika",
+    title: "JavaScript: Validasi Form (Email, Password, No. HP)",
+    language: "javascript",
+    views: 198,
+    likes: 12,
+    likeShift: 13,
+    createdDaysAgo: 23,
+    createdHour: 3,
+    updatedDaysAgo: 12,
+    updatedHour: 7,
+    files: [
+      {
+        name: "main.js",
+        language: "javascript",
+        content: `// Fungsi validasi yang selalu dibutuhkan di form pendaftaran:
+// email, kekuatan password, nomor HP Indonesia, dan username.
+// Setiap fungsi mengembalikan { valid, pesan } supaya gampang
+// ditampilkan sebagai error di bawah kolom isian.
+
+function validasiEmail(email) {
+  if (!email) return { valid: false, pesan: "Email wajib diisi" };
+  var pola = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+  if (!pola.test(email)) return { valid: false, pesan: "Format email tidak valid" };
+  return { valid: true, pesan: "OK" };
+}
+
+function validasiPassword(pw) {
+  if (!pw || pw.length < 8) return { valid: false, pesan: "Password minimal 8 karakter" };
+  if (!/[A-Z]/.test(pw)) return { valid: false, pesan: "Perlu minimal 1 huruf besar" };
+  if (!/[a-z]/.test(pw)) return { valid: false, pesan: "Perlu minimal 1 huruf kecil" };
+  if (!/[0-9]/.test(pw)) return { valid: false, pesan: "Perlu minimal 1 angka" };
+  return { valid: true, pesan: "Password kuat" };
+}
+
+// Terima 08xx, 628xx, atau +628xx -> dinormalisasi jadi 628xx
+function normalisasiHp(hp) {
+  var bersih = String(hp).replace(/[\\s.-]/g, "");
+  if (bersih.startsWith("+62")) bersih = bersih.slice(1);
+  if (bersih.startsWith("0")) bersih = "62" + bersih.slice(1);
+  return bersih;
+}
+
+function validasiHp(hp) {
+  var n = normalisasiHp(hp);
+  if (!/^628\\d{7,11}$/.test(n)) return { valid: false, pesan: "Nomor HP Indonesia tidak valid" };
+  return { valid: true, pesan: "Nomor valid: " + n };
+}
+
+function validasiUsername(u) {
+  if (!u || u.length < 4) return { valid: false, pesan: "Username minimal 4 karakter" };
+  if (!/^[a-z0-9_]+$/.test(u)) return { valid: false, pesan: "Hanya huruf kecil, angka, dan underscore" };
+  return { valid: true, pesan: "OK" };
+}
+
+// ---------- Contoh pemakaian (data pendaftaran) ----------
+var pendaftar = [
+  { nama: "Budi", email: "budi@mail.id", password: "Rahasia123", hp: "0812-3456-7890", username: "budi_s" },
+  { nama: "Sari", email: "sari.bukan-email", password: "lemah", hp: "021555123", username: "Sari!" }
+];
+
+pendaftar.forEach(function (p) {
+  console.log("== " + p.nama + " ==");
+  console.log(" email   :", validasiEmail(p.email).pesan);
+  console.log(" password:", validasiPassword(p.password).pesan);
+  console.log(" hp      :", validasiHp(p.hp).pesan);
+  console.log(" username:", validasiUsername(p.username).pesan);
+});`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_26",
+    slug: "javascript-mesin-kasir-diskon-kembalian",
+    owner: "seed_u_eko",
+    title: "JavaScript: Mesin Kasir (Diskon & Pecahan Kembalian)",
+    language: "javascript",
+    views: 176,
+    likes: 10,
+    likeShift: 14,
+    createdDaysAgo: 18,
+    createdHour: 7,
+    updatedDaysAgo: 8,
+    updatedHour: 3,
+    files: [
+      {
+        name: "main.js",
+        language: "javascript",
+        content: `// Logika kasir toko: hitung subtotal, diskon bertingkat dari
+// total belanja, pajak, lalu rincian kembalian dalam pecahan
+// uang rupiah (bagian yang paling sering ditanyakan kasir!).
+
+var PECAHAN = [100000, 75000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100];
+
+function rupiah(n) {
+  return "Rp" + String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+}
+
+function diskonPersen(subtotal) {
+  if (subtotal >= 500000) return 10;
+  if (subtotal >= 250000) return 5;
+  if (subtotal >= 100000) return 2;
+  return 0;
+}
+
+function rincianKembalian(jumlah) {
+  var hasil = [];
+  var sisa = jumlah;
+  PECAHAN.forEach(function (p) {
+    var lembar = Math.floor(sisa / p);
+    if (lembar > 0) {
+      hasil.push(lembar + " x " + rupiah(p));
+      sisa -= lembar * p;
+    }
+  });
+  return hasil;
+}
+
+function prosesBelanja(items, uangBayar) {
+  var subtotal = 0;
+  console.log("--- Struk Belanja ---");
+  items.forEach(function (it) {
+    var jumlah = it.harga * it.qty;
+    subtotal += jumlah;
+    console.log(it.nama + " x" + it.qty + " = " + rupiah(jumlah));
+  });
+  var persen = diskonPersen(subtotal);
+  var diskon = Math.round(subtotal * persen / 100);
+  var total = subtotal - diskon;
+  console.log("Subtotal : " + rupiah(subtotal));
+  console.log("Diskon " + persen + "% : -" + rupiah(diskon));
+  console.log("Total    : " + rupiah(total));
+  console.log("Bayar    : " + rupiah(uangBayar));
+  if (uangBayar < total) {
+    console.log("Uang kurang " + rupiah(total - uangBayar) + "!");
+    return;
+  }
+  var kembali = uangBayar - total;
+  console.log("Kembalian: " + rupiah(kembali));
+  console.log("Pecahan  : " + rincianKembalian(kembali).join(", "));
+}
+
+prosesBelanja(
+  [
+    { nama: "Beras 5kg", harga: 68000, qty: 2 },
+    { nama: "Minyak goreng 2L", harga: 42000, qty: 1 },
+    { nama: "Gula pasir 1kg", harga: 17000, qty: 3 },
+    { nama: "Kopi tubruk", harga: 18000, qty: 2 }
+  ],
+  300000
+);`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_27",
+    slug: "typescript-todo-list-typed-status-prioritas",
+    owner: "seed_u_salsa",
+    title: "TypeScript: Daftar Tugas Typed (Status & Prioritas)",
+    language: "typescript",
+    views: 143,
+    likes: 8,
+    likeShift: 15,
+    createdDaysAgo: 16,
+    createdHour: 4,
+    updatedDaysAgo: 7,
+    updatedHour: 6,
+    files: [
+      {
+        name: "main.ts",
+        language: "typescript",
+        content: `// Daftar tugas (to-do) dengan tipe yang ketat: status dan
+// prioritas memakai union type, jadi nilai di luar daftar
+// langsung ditolak TypeScript saat kompilasi.
+
+type Status = "belum" | "proses" | "selesai";
+type Prioritas = "rendah" | "sedang" | "tinggi";
+
+interface Tugas {
+  id: number;
+  judul: string;
+  status: Status;
+  prioritas: Prioritas;
+}
+
+class DaftarTugas {
+  private tugas: Tugas[] = [];
+  private idBerikut = 1;
+
+  tambah(judul: string, prioritas: Prioritas = "sedang"): Tugas {
+    const t: Tugas = { id: this.idBerikut++, judul, status: "belum", prioritas };
+    this.tugas.push(t);
+    return t;
+  }
+
+  ubahStatus(id: number, status: Status): void {
+    const t = this.tugas.find((x) => x.id === id);
+    if (t) t.status = status;
+  }
+
+  perPrioritas(p: Prioritas): Tugas[] {
+    return this.tugas.filter((t) => t.prioritas === p);
+  }
+
+  ringkasan(): Record<Status, number> {
+    const r: Record<Status, number> = { belum: 0, proses: 0, selesai: 0 };
+    this.tugas.forEach((t) => r[t.status]++);
+    return r;
+  }
+
+  tampilkan(): void {
+    const ikon: Record<Status, string> = { belum: "[ ]", proses: "[~]", selesai: "[x]" };
+    this.tugas.forEach((t) => {
+      console.log(ikon[t.status] + " (" + t.prioritas + ") " + t.judul);
+    });
+  }
+}
+
+const daftar = new DaftarTugas();
+daftar.tambah("Belajar TypeScript dasar", "tinggi");
+daftar.tambah("Buat halaman login", "tinggi");
+daftar.tambah("Rapikan CSS beranda", "sedang");
+daftar.tambah("Beli kopi untuk tim", "rendah");
+daftar.tambah("Tulis dokumentasi API", "sedang");
+
+daftar.ubahStatus(1, "selesai");
+daftar.ubahStatus(2, "proses");
+
+daftar.tampilkan();
+console.log("");
+console.log("Ringkasan:", JSON.stringify(daftar.ringkasan()));
+console.log("Prioritas tinggi:", daftar.perPrioritas("tinggi").map((t) => t.judul).join(", "));`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_28",
+    slug: "typescript-hitung-cicilan-kredit-anuitas",
+    owner: "seed_u_dimas",
+    title: "TypeScript: Hitung Cicilan Kredit (Anuitas)",
+    language: "typescript",
+    views: 121,
+    likes: 7,
+    likeShift: 16,
+    createdDaysAgo: 13,
+    createdHour: 5,
+    updatedDaysAgo: 5,
+    updatedHour: 8,
+    files: [
+      {
+        name: "main.ts",
+        language: "typescript",
+        content: `// Simulasi cicilan kredit dengan metode anuitas (cicilan
+// tetap tiap bulan, porsi bunga menurun). Berguna untuk
+// menghitung KPR, kredit kendaraan, atau pinjaman online —
+// cek dulu sebelum tanda tangan!
+
+interface BarisCicilan {
+  bulan: number;
+  cicilan: number;
+  bunga: number;
+  pokok: number;
+  sisa: number;
+}
+
+interface HasilSimulasi {
+  cicilanPerBulan: number;
+  totalBayar: number;
+  totalBunga: number;
+  jadwal: BarisCicilan[];
+}
+
+function rupiah(n: number): string {
+  return "Rp" + Math.round(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+}
+
+function simulasiKredit(pinjaman: number, bungaTahunanPersen: number, tenorBulan: number): HasilSimulasi {
+  const i = bungaTahunanPersen / 100 / 12; // bunga per bulan
+  // Rumus anuitas: A = P * i / (1 - (1+i)^-n)
+  const cicilan = i === 0 ? pinjaman / tenorBulan : (pinjaman * i) / (1 - Math.pow(1 + i, -tenorBulan));
+
+  const jadwal: BarisCicilan[] = [];
+  let sisa = pinjaman;
+  let totalBayar = 0;
+  for (let b = 1; b <= tenorBulan; b++) {
+    const bunga = sisa * i;
+    const pokok = cicilan - bunga;
+    sisa = Math.max(0, sisa - pokok);
+    totalBayar += cicilan;
+    jadwal.push({ bulan: b, cicilan, bunga, pokok, sisa });
+  }
+  return { cicilanPerBulan: cicilan, totalBayar, totalBunga: totalBayar - pinjaman, jadwal };
+}
+
+const hasil = simulasiKredit(120000000, 6.5, 12);
+console.log("Pinjaman : " + rupiah(120000000) + " (bunga 6.5%/tahun, 12 bulan)");
+console.log("Cicilan  : " + rupiah(hasil.cicilanPerBulan) + " / bulan");
+console.log("Total    : " + rupiah(hasil.totalBayar));
+console.log("Bunga    : " + rupiah(hasil.totalBunga));
+console.log("");
+console.log("Bulan | Cicilan | Bunga | Sisa pinjaman");
+[0, 1, 2, 10, 11].forEach((idx) => {
+  const r = hasil.jadwal[idx];
+  console.log(r.bulan + " | " + rupiah(r.cicilan) + " | " + rupiah(r.bunga) + " | " + rupiah(r.sisa));
+});`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_29",
+    slug: "python-generator-password-cek-kekuatan",
+    owner: "seed_u_rizky",
+    title: "Python: Generator Password + Cek Kekuatan",
+    language: "python",
+    views: 214,
+    likes: 13,
+    likeShift: 17,
+    createdDaysAgo: 22,
+    createdHour: 4,
+    updatedDaysAgo: 11,
+    updatedHour: 3,
+    files: [
+      {
+        name: "main.py",
+        language: "python",
+        content: `# Dua alat keamanan kecil dalam satu file:
+# 1) buat password acak yang dijamin berisi huruf besar,
+#    huruf kecil, angka, dan simbol;
+# 2) nilai kekuatan password yang sudah ada.
+
+import random
+import string
+
+def buat_password(panjang=14):
+    if panjang < 8:
+        raise ValueError("Panjang minimal 8 karakter")
+    wajib = [
+        random.choice(string.ascii_uppercase),
+        random.choice(string.ascii_lowercase),
+        random.choice(string.digits),
+        random.choice("!@#$%^&*"),
+    ]
+    semua = string.ascii_letters + string.digits + "!@#$%^&*"
+    sisa = [random.choice(semua) for _ in range(panjang - len(wajib))]
+    hasil = wajib + sisa
+    random.shuffle(hasil)
+    return "".join(hasil)
+
+def cek_kekuatan(pw):
+    skor = 0
+    catatan = []
+    if len(pw) >= 8:
+        skor += 1
+    else:
+        catatan.append("kurang dari 8 karakter")
+    if len(pw) >= 12:
+        skor += 1
+    if any(c.isupper() for c in pw) and any(c.islower() for c in pw):
+        skor += 1
+    else:
+        catatan.append("campurkan huruf besar & kecil")
+    if any(c.isdigit() for c in pw):
+        skor += 1
+    else:
+        catatan.append("tambahkan angka")
+    if any(not c.isalnum() for c in pw):
+        skor += 1
+    else:
+        catatan.append("tambahkan simbol")
+    label = ["Sangat lemah", "Lemah", "Sedang", "Kuat", "Sangat kuat", "Sempurna"][skor]
+    return skor, label, catatan
+
+print("Password baru untukmu:")
+for _ in range(3):
+    print(" -", buat_password())
+
+print()
+for contoh in ["kucing123", "Rahasia!2026", "abc"]:
+    skor, label, catatan = cek_kekuatan(contoh)
+    print(contoh, "-> skor", skor, "(" + label + ")")
+    for c in catatan:
+        print("   saran:", c)`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_30",
+    slug: "python-bersihkan-data-nama-email-hp",
+    owner: "seed_u_dewi",
+    title: "Python: Bersihkan Data (Nama, Email & No. HP)",
+    language: "python",
+    views: 169,
+    likes: 10,
+    likeShift: 18,
+    createdDaysAgo: 17,
+    createdHour: 6,
+    updatedDaysAgo: 8,
+    updatedHour: 4,
+    files: [
+      {
+        name: "main.py",
+        language: "python",
+        content: `# Data dari formulir hampir selalu berantakan: nama dengan
+# huruf acak, email kelebihan spasi, nomor HP formatnya beda-
+# beda. Script ini merapikan semuanya jadi satu format baku.
+
+import re
+
+def rapikan_nama(nama):
+    # spasi berlebih dibuang, tiap kata jadi Kapital di awal
+    return " ".join(nama.split()).title()
+
+def rapikan_email(email):
+    return email.strip().lower()
+
+def email_valid(email):
+    return re.match(r"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", email) is not None
+
+def rapikan_hp(hp):
+    # buang semua selain angka dan +, lalu samakan ke format 62...
+    angka = re.sub(r"[^0-9+]", "", hp)
+    if angka.startswith("+62"):
+        angka = angka[1:]
+    elif angka.startswith("0"):
+        angka = "62" + angka[1:]
+    return angka
+
+def hp_valid(hp):
+    return re.match(r"^628\\d{7,11}$", hp) is not None
+
+data_kotor = [
+    {"nama": "  bUDI   santoso ", "email": " Budi.S@Mail.ID ", "hp": "0812-3456-7890"},
+    {"nama": "sari WULANDARI", "email": "sari@mail", "hp": "+62 813 9876 5432"},
+    {"nama": "andi", "email": "andi@mail.id", "hp": "021-555123"},
+]
+
+for d in data_kotor:
+    nama = rapikan_nama(d["nama"])
+    email = rapikan_email(d["email"])
+    hp = rapikan_hp(d["hp"])
+    print("Nama :", nama)
+    print("Email:", email, "(valid)" if email_valid(email) else "(TIDAK VALID)")
+    print("HP   :", hp, "(valid)" if hp_valid(hp) else "(TIDAK VALID)")
+    print("-" * 36)`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_31",
+    slug: "sql-laporan-penjualan-per-kategori",
+    owner: "seed_u_putri",
+    title: "Query SQL: Laporan Penjualan per Kategori (JOIN & GROUP BY)",
+    language: "sql",
+    views: 152,
+    likes: 9,
+    likeShift: 19,
+    createdDaysAgo: 20,
+    createdHour: 5,
+    updatedDaysAgo: 9,
+    updatedHour: 6,
+    files: [
+      {
+        name: "query.sql",
+        language: "sql",
+        content: `-- Laporan penjualan lengkap: buat tabel produk & transaksi,
+-- isi data contoh, lalu jawab pertanyaan bisnis dengan JOIN,
+-- GROUP BY, dan HAVING. Semua query bisa langsung dijalankan.
+
+CREATE TABLE produk (
+  id INTEGER PRIMARY KEY,
+  nama TEXT,
+  kategori TEXT,
+  harga INTEGER
+);
+
+CREATE TABLE transaksi (
+  id INTEGER PRIMARY KEY,
+  produk_id INTEGER,
+  jumlah INTEGER,
+  tanggal TEXT
+);
+
+INSERT INTO produk VALUES
+  (1, 'Kopi Tubruk', 'Minuman', 18000),
+  (2, 'Teh Melati', 'Minuman', 12000),
+  (3, 'Roti Bakar', 'Makanan', 15000),
+  (4, 'Mie Goreng', 'Makanan', 14000),
+  (5, 'Jus Alpukat', 'Minuman', 16000),
+  (6, 'Nasi Ayam', 'Makanan', 20000);
+
+INSERT INTO transaksi (produk_id, jumlah, tanggal) VALUES
+  (1, 12, '2026-11-28'), (3, 8, '2026-11-28'),
+  (2, 15, '2026-11-29'), (6, 10, '2026-11-29'),
+  (1, 9, '2026-11-30'), (4, 14, '2026-11-30'),
+  (5, 6, '2026-12-01'), (6, 12, '2026-12-01'),
+  (3, 5, '2026-12-01'), (2, 7, '2026-12-02');
+
+-- 1) Omzet per kategori (kategori terlaris paling atas)
+SELECT p.kategori,
+       SUM(t.jumlah) AS total_terjual,
+       SUM(t.jumlah * p.harga) AS omzet
+FROM transaksi t
+JOIN produk p ON p.id = t.produk_id
+GROUP BY p.kategori
+ORDER BY omzet DESC;
+
+-- 2) Produk dengan omzet di atas 150 ribu saja (HAVING)
+SELECT p.nama,
+       SUM(t.jumlah * p.harga) AS omzet
+FROM transaksi t
+JOIN produk p ON p.id = t.produk_id
+GROUP BY p.nama
+HAVING omzet > 150000
+ORDER BY omzet DESC;
+
+-- 3) Omzet harian untuk grafik penjualan
+SELECT tanggal,
+       SUM(jumlah * (SELECT harga FROM produk WHERE id = produk_id)) AS omzet_harian
+FROM transaksi
+GROUP BY tanggal
+ORDER BY tanggal;`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_32",
+    slug: "sql-analisis-nilai-rata-rata-persentase-lulus",
+    owner: "seed_u_fajar",
+    title: "Query SQL: Siswa di Atas Rata-rata & Persentase Lulus",
+    language: "sql",
+    views: 118,
+    likes: 7,
+    likeShift: 20,
+    createdDaysAgo: 14,
+    createdHour: 3,
+    updatedDaysAgo: 6,
+    updatedHour: 2,
+    files: [
+      {
+        name: "query.sql",
+        language: "sql",
+        content: `-- Analisis tabel siswa (sudah tersedia di playground ini):
+-- siapa yang nilainya di atas rata-rata, berapa persen yang
+-- lulus per kelas, dan 3 nilai tertinggi keseluruhan.
+
+-- 1) Siswa dengan nilai DI ATAS rata-rata semua siswa
+SELECT nama, kelas, nilai
+FROM siswa
+WHERE nilai > (SELECT AVG(nilai) FROM siswa)
+ORDER BY nilai DESC;
+
+-- 2) Persentase lulus (nilai >= 75) per kelas
+SELECT kelas,
+       COUNT(*) AS jumlah_siswa,
+       SUM(CASE WHEN nilai >= 75 THEN 1 ELSE 0 END) AS jumlah_lulus,
+       ROUND(100.0 * SUM(CASE WHEN nilai >= 75 THEN 1 ELSE 0 END) / COUNT(*), 1) AS persen_lulus
+FROM siswa
+GROUP BY kelas
+ORDER BY persen_lulus DESC;
+
+-- 3) Tiga nilai tertinggi (juara umum)
+SELECT nama, kelas, nilai
+FROM siswa
+ORDER BY nilai DESC
+LIMIT 3;`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_33",
+    slug: "json-jadwal-kereta-harga-tiket",
+    owner: "seed_u_bagus",
+    title: "Contoh Data JSON: Jadwal Kereta & Harga Tiket",
+    language: "json",
+    views: 105,
+    likes: 6,
+    likeShift: 21,
+    createdDaysAgo: 15,
+    createdHour: 7,
+    updatedDaysAgo: 7,
+    updatedHour: 5,
+    files: [
+      {
+        name: "data.json",
+        language: "json",
+        content: `{
+  "stasiunAsal": {
+    "kode": "SGU",
+    "nama": "Surabaya Gubeng",
+    "kota": "Surabaya"
+  },
+  "stasiunTujuan": {
+    "kode": "YK",
+    "nama": "Yogyakarta",
+    "kota": "Yogyakarta"
+  },
+  "tanggal": "2026-12-10",
+  "jadwal": [
+    {
+      "kereta": "Sancaka",
+      "nomor": "KA 105",
+      "berangkat": "07:15",
+      "tiba": "11:02",
+      "durasiMenit": 227,
+      "kelas": [
+        { "nama": "Ekonomi", "harga": 90000, "kursiTersedia": 42 },
+        { "nama": "Eksekutif", "harga": 190000, "kursiTersedia": 8 }
+      ]
+    },
+    {
+      "kereta": "Mutiara Selatan",
+      "nomor": "KA 131",
+      "berangkat": "18:40",
+      "tiba": "22:31",
+      "durasiMenit": 231,
+      "kelas": [
+        { "nama": "Ekonomi", "harga": 95000, "kursiTersedia": 0 },
+        { "nama": "Eksekutif", "harga": 200000, "kursiTersedia": 15 }
+      ]
+    },
+    {
+      "kereta": "Logawa",
+      "nomor": "KA 247",
+      "berangkat": "05:52",
+      "tiba": "10:20",
+      "durasiMenit": 268,
+      "kelas": [
+        { "nama": "Ekonomi", "harga": 74000, "kursiTersedia": 67 }
+      ]
+    }
+  ],
+  "catatan": "Harga dalam Rupiah, dapat berubah sewaktu-waktu. Kursi 0 berarti habis."
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_34",
+    slug: "json-feed-media-sosial-post-komentar",
+    owner: "seed_u_nabila",
+    title: "Contoh JSON: Feed Media Sosial (Post, Komentar, Like)",
+    language: "json",
+    views: 89,
+    likes: 5,
+    likeShift: 22,
+    createdDaysAgo: 11,
+    createdHour: 4,
+    updatedDaysAgo: 4,
+    updatedHour: 7,
+    files: [
+      {
+        name: "data.json",
+        language: "json",
+        content: `{
+  "penggunaLogin": {
+    "id": "u_001",
+    "nama": "Yuga Adi",
+    "username": "yugaadi",
+    "pengikut": 128,
+    "mengikuti": 96
+  },
+  "feed": [
+    {
+      "id": "post_101",
+      "penulis": { "id": "u_002", "nama": "Salsa Nadia", "username": "salsanadia" },
+      "teks": "Akhirnya slider buatanku jalan juga di HP. CSS itu seru kalau sudah paham flexbox!",
+      "gambar": null,
+      "dibuatPada": "2026-12-02T19:24:00+07:00",
+      "disukaiOlehSaya": true,
+      "jumlahLike": 24,
+      "komentar": [
+        { "id": "k_1", "penulis": "Budi Santoso", "teks": "Keren! Pakai library atau tulis sendiri?", "dibuatPada": "2026-12-02T19:40:00+07:00" },
+        { "id": "k_2", "penulis": "Salsa Nadia", "teks": "Tulis sendiri, cuma 60 baris.", "dibuatPada": "2026-12-02T19:45:00+07:00" }
+      ]
+    },
+    {
+      "id": "post_102",
+      "penulis": { "id": "u_003", "nama": "Fajar Nugroho", "username": "fajarn" },
+      "teks": "Hari ke-3 belajar SQL: JOIN ternyata tidak seseram yang kubayangkan.",
+      "gambar": "https://contoh.id/foto/belajar-sql.jpg",
+      "dibuatPada": "2026-12-02T08:05:00+07:00",
+      "disukaiOlehSaya": false,
+      "jumlahLike": 11,
+      "komentar": []
+    }
+  ],
+  "halaman": { "saatIni": 1, "perHalaman": 10, "totalPost": 57, "adaBerikutnya": true }
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_35",
+    slug: "php-sistem-antrian-nomor-tiket",
+    owner: "seed_u_eko",
+    title: "PHP: Sistem Antrian Sederhana (Nomor Tiket & Panggilan)",
+    language: "php",
+    views: 131,
+    likes: 8,
+    likeShift: 23,
+    createdDaysAgo: 16,
+    createdHour: 2,
+    updatedDaysAgo: 7,
+    updatedHour: 4,
+    files: [
+      {
+        name: "index.php",
+        language: "php",
+        content: `<?php
+// Sistem antrian seperti di bank/puskesmas: pengunjung ambil
+// nomor, petugas memanggil satu per satu, dan layar selalu
+// menunjukkan nomor yang sedang dilayani + sisa antrian.
+
+class Antrian {
+    private array $antri = [];
+    private int $nomorBerikut = 1;
+    private ?string $sedangDilayani = null;
+
+    public function ambilNomor(string $layanan): string {
+        $kode = strtoupper(substr($layanan, 0, 1));
+        $nomor = $kode . str_pad($this->nomorBerikut, 3, "0", STR_PAD_LEFT);
+        $this->nomorBerikut++;
+        $this->antri[] = $nomor;
+        echo "Tiket diambil: " . $nomor . " (layanan " . $layanan . ")" . PHP_EOL;
+        return $nomor;
+    }
+
+    public function panggilBerikutnya(): ?string {
+        if (empty($this->antri)) {
+            echo "Antrian kosong, tidak ada yang dipanggil." . PHP_EOL;
+            $this->sedangDilayani = null;
+            return null;
+        }
+        $this->sedangDilayani = array_shift($this->antri);
+        echo "Memanggil nomor " . $this->sedangDilayani . ", silakan ke loket!" . PHP_EOL;
+        return $this->sedangDilayani;
+    }
+
+    public function status(): void {
+        echo "Sedang dilayani : " . ($this->sedangDilayani ?? "-") . PHP_EOL;
+        echo "Menunggu        : " . (empty($this->antri) ? "-" : implode(", ", $this->antri)) . PHP_EOL;
+        echo "Sisa antrian    : " . count($this->antri) . " orang" . PHP_EOL;
+    }
+}
+
+$antrian = new Antrian();
+$antrian->ambilNomor("Teller");
+$antrian->ambilNomor("Teller");
+$antrian->ambilNomor("Customer Service");
+$antrian->ambilNomor("Teller");
+echo PHP_EOL;
+$antrian->panggilBerikutnya();
+$antrian->status();
+echo PHP_EOL;
+$antrian->panggilBerikutnya();
+$antrian->ambilNomor("Teller");
+$antrian->status();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_36",
+    slug: "php-hitung-gaji-karyawan-slip",
+    owner: "seed_u_rina",
+    title: "PHP: Hitung Gaji Karyawan (Tunjangan, Lembur, Potongan)",
+    language: "php",
+    views: 108,
+    likes: 6,
+    likeShift: 24,
+    createdDaysAgo: 12,
+    createdHour: 8,
+    updatedDaysAgo: 5,
+    updatedHour: 3,
+    files: [
+      {
+        name: "index.php",
+        language: "php",
+        content: `<?php
+// Slip gaji sederhana: gaji pokok + tunjangan jabatan +
+// uang makan + lembur, dikurangi BPJS dan pajak sederhana.
+// Pola perhitungannya sama seperti aplikasi HR beneran.
+
+function rupiah(int $n): string {
+    return "Rp" . number_format($n, 0, ",", ".");
+}
+
+function hitungGaji(array $k): array {
+    $tunjanganJabatan = (int) round($k["gajiPokok"] * 0.20);
+    $uangMakan = $k["hariKerja"] * 25000;
+    $lembur = $k["jamLembur"] * 50000;
+    $kotor = $k["gajiPokok"] + $tunjanganJabatan + $uangMakan + $lembur;
+
+    $bpjs = (int) round($kotor * 0.03);          // 3% BPJS
+    $pajak = $kotor > 5000000 ? (int) round($kotor * 0.05) : 0; // 5% bila di atas 5 jt
+
+    return [
+        "tunjanganJabatan" => $tunjanganJabatan,
+        "uangMakan" => $uangMakan,
+        "lembur" => $lembur,
+        "kotor" => $kotor,
+        "bpjs" => $bpjs,
+        "pajak" => $pajak,
+        "bersih" => $kotor - $bpjs - $pajak,
+    ];
+}
+
+function cetakSlip(string $nama, array $k, array $h): void {
+    echo "=== Slip Gaji: " . $nama . " ===" . PHP_EOL;
+    echo "Gaji pokok       : " . rupiah($k["gajiPokok"]) . PHP_EOL;
+    echo "Tunjangan jabatan: " . rupiah($h["tunjanganJabatan"]) . PHP_EOL;
+    echo "Uang makan       : " . rupiah($h["uangMakan"]) . PHP_EOL;
+    echo "Lembur           : " . rupiah($h["lembur"]) . PHP_EOL;
+    echo "Gaji kotor       : " . rupiah($h["kotor"]) . PHP_EOL;
+    echo "Potongan BPJS 3% : -" . rupiah($h["bpjs"]) . PHP_EOL;
+    echo "Pajak            : -" . rupiah($h["pajak"]) . PHP_EOL;
+    echo "DITERIMA BERSIH  : " . rupiah($h["bersih"]) . PHP_EOL . PHP_EOL;
+}
+
+$budi = ["gajiPokok" => 6000000, "hariKerja" => 22, "jamLembur" => 6];
+$sari = ["gajiPokok" => 3800000, "hariKerja" => 20, "jamLembur" => 0];
+
+cetakSlip("Budi Santoso", $budi, hitungGaji($budi));
+cetakSlip("Sari Wulandari", $sari, hitungGaji($sari));`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_37",
+    slug: "java-manajemen-kontak-arraylist",
+    owner: "seed_u_dimas",
+    title: "Java: Manajemen Kontak (Tambah, Cari, Urutkan)",
+    language: "java",
+    views: 116,
+    likes: 7,
+    likeShift: 25,
+    createdDaysAgo: 17,
+    createdHour: 5,
+    updatedDaysAgo: 8,
+    updatedHour: 6,
+    files: [
+      {
+        name: "Main.java",
+        language: "java",
+        content: `// Aplikasi buku kontak mini: simpan kontak di ArrayList,
+// cari berdasarkan potongan nama, urutkan A-Z, dan hapus.
+// Struktur yang sama dipakai di aplikasi kontak beneran.
+
+import java.util.ArrayList;
+import java.util.Comparator;
+
+class Kontak {
+    String nama;
+    String telepon;
+    String kota;
+
+    Kontak(String nama, String telepon, String kota) {
+        this.nama = nama;
+        this.telepon = telepon;
+        this.kota = kota;
+    }
+
+    public String toString() {
+        return nama + " | " + telepon + " | " + kota;
+    }
+}
+
+class BukuKontak {
+    ArrayList<Kontak> daftar = new ArrayList<>();
+
+    void tambah(Kontak k) {
+        daftar.add(k);
+    }
+
+    ArrayList<Kontak> cari(String kataKunci) {
+        ArrayList<Kontak> hasil = new ArrayList<>();
+        for (Kontak k : daftar) {
+            if (k.nama.toLowerCase().contains(kataKunci.toLowerCase())) {
+                hasil.add(k);
+            }
+        }
+        return hasil;
+    }
+
+    boolean hapus(String nama) {
+        return daftar.removeIf(k -> k.nama.equalsIgnoreCase(nama));
+    }
+
+    void urutkan() {
+        daftar.sort(Comparator.comparing(k -> k.nama.toLowerCase()));
+    }
+
+    void tampilkan() {
+        for (Kontak k : daftar) System.out.println(k);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        BukuKontak buku = new BukuKontak();
+        buku.tambah(new Kontak("Sari Wulandari", "0813-9876-5432", "Malang"));
+        buku.tambah(new Kontak("Budi Santoso", "0812-3456-7890", "Surabaya"));
+        buku.tambah(new Kontak("Andi Pratama", "0857-1112-2233", "Sidoarjo"));
+        buku.tambah(new Kontak("Sari Dewi", "0821-4455-6677", "Jombang"));
+
+        buku.urutkan();
+        System.out.println("--- Semua kontak (A-Z) ---");
+        buku.tampilkan();
+
+        System.out.println("\\n--- Cari \\"sari\\" ---");
+        for (Kontak k : buku.cari("sari")) System.out.println(k);
+
+        System.out.println("\\nHapus Andi Pratama: " + (buku.hapus("Andi Pratama") ? "berhasil" : "gagal"));
+        System.out.println("Sisa kontak: " + buku.daftar.size());
+    }
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_38",
+    slug: "java-simulasi-atm-saldo-pin",
+    owner: "seed_u_putri",
+    title: "Java: Simulasi ATM (Cek Saldo, Setor, Tarik, PIN)",
+    language: "java",
+    views: 134,
+    likes: 8,
+    likeShift: 26,
+    createdDaysAgo: 19,
+    createdHour: 3,
+    updatedDaysAgo: 9,
+    updatedHour: 7,
+    files: [
+      {
+        name: "Main.java",
+        language: "java",
+        content: `// Simulasi mesin ATM: login dengan PIN (maksimal 3x salah
+// kartu terblokir), cek saldo, setor, dan tarik dengan batas
+// minimal saldo yang harus tersisa di rekening.
+
+class Rekening {
+    String pemilik;
+    String pin;
+    long saldo;
+    boolean terblokir = false;
+    int salahPin = 0;
+
+    Rekening(String pemilik, String pin, long saldoAwal) {
+        this.pemilik = pemilik;
+        this.pin = pin;
+        this.saldo = saldoAwal;
+    }
+
+    boolean login(String pinCoba) {
+        if (terblokir) {
+            System.out.println("Kartu terblokir. Hubungi bank.");
+            return false;
+        }
+        if (pin.equals(pinCoba)) {
+            salahPin = 0;
+            System.out.println("Login berhasil. Halo, " + pemilik + "!");
+            return true;
+        }
+        salahPin++;
+        System.out.println("PIN salah (" + salahPin + "/3).");
+        if (salahPin >= 3) {
+            terblokir = true;
+            System.out.println("Kartu terblokir karena 3x PIN salah!");
+        }
+        return false;
+    }
+
+    void setor(long jumlah) {
+        saldo += jumlah;
+        System.out.println("Setor " + jumlah + " berhasil. Saldo: " + saldo);
+    }
+
+    void tarik(long jumlah) {
+        if (jumlah > saldo - 50000) {
+            System.out.println("Tarik " + jumlah + " GAGAL: saldo minimal 50000 harus tersisa.");
+            return;
+        }
+        saldo -= jumlah;
+        System.out.println("Tarik " + jumlah + " berhasil. Saldo: " + saldo);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Rekening r = new Rekening("Budi Santoso", "123456", 1500000);
+
+        r.login("000000");           // salah 1x
+        if (r.login("123456")) {     // benar
+            System.out.println("Saldo awal: " + r.saldo);
+            r.setor(500000);
+            r.tarik(300000);
+            r.tarik(1700000);        // gagal: sisa < 50000
+            System.out.println("Saldo akhir: " + r.saldo);
+        }
+
+        Rekening r2 = new Rekening("Sari", "654321", 200000);
+        r2.login("111111");
+        r2.login("222222");
+        r2.login("333333");          // 3x salah -> terblokir
+    }
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_39",
+    slug: "c-konversi-suhu-tabel-celsius-fahrenheit",
+    owner: "seed_u_andika",
+    title: "C: Konversi Suhu & Tabel Celsius–Fahrenheit",
+    language: "c",
+    views: 97,
+    likes: 5,
+    likeShift: 27,
+    createdDaysAgo: 13,
+    createdHour: 6,
+    updatedDaysAgo: 5,
+    updatedHour: 4,
+    files: [
+      {
+        name: "main.c",
+        language: "c",
+        content: `// Konversi suhu antar tiga satuan (Celsius, Fahrenheit,
+// Kelvin) dengan fungsi terpisah, plus mencetak tabel
+// konversi — latihan fungsi dan perulangan dasar di C.
+
+#include <stdio.h>
+
+double cKeF(double c) { return c * 9.0 / 5.0 + 32.0; }
+double cKeK(double c) { return c + 273.15; }
+double fKeC(double f) { return (f - 32.0) * 5.0 / 9.0; }
+
+int main() {
+    double suhu = 37.0;
+    printf("Suhu tubuh %.1f C = %.1f F = %.2f K\\n", suhu, cKeF(suhu), cKeK(suhu));
+    printf("Air mendidih 100 C = %.1f F\\n", cKeF(100));
+    printf("100 F dalam Celsius = %.1f C\\n\\n", fKeC(100));
+
+    printf("Tabel konversi Celsius -> Fahrenheit\\n");
+    printf("%-10s %-12s\\n", "Celsius", "Fahrenheit");
+    printf("----------------------\\n");
+    for (int c = 0; c <= 100; c += 10) {
+        printf("%-10d %-12.1f\\n", c, cKeF(c));
+    }
+    return 0;
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_40",
+    slug: "c-statistik-array-min-maks-median",
+    owner: "seed_u_citra",
+    title: "C: Statistik Array — Min, Maks, Rata-rata & Median",
+    language: "c",
+    views: 84,
+    likes: 5,
+    likeShift: 28,
+    createdDaysAgo: 10,
+    createdHour: 4,
+    updatedDaysAgo: 3,
+    updatedHour: 6,
+    files: [
+      {
+        name: "main.c",
+        language: "c",
+        content: `// Statistik dasar dari array angka di C: nilai terkecil,
+// terbesar, rata-rata, dan median. Median butuh data urut,
+// jadi array disalin dulu lalu diurutkan (bubble sort)
+// supaya data aslinya tidak berubah.
+
+#include <stdio.h>
+
+int nilaiMin(int a[], int n) {
+    int m = a[0];
+    for (int i = 1; i < n; i++) if (a[i] < m) m = a[i];
+    return m;
+}
+
+int nilaiMaks(int a[], int n) {
+    int m = a[0];
+    for (int i = 1; i < n; i++) if (a[i] > m) m = a[i];
+    return m;
+}
+
+double rataRata(int a[], int n) {
+    long total = 0;
+    for (int i = 0; i < n; i++) total += a[i];
+    return (double) total / n;
+}
+
+void urutkan(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                int tmp = a[j]; a[j] = a[j + 1]; a[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+double median(int a[], int n) {
+    int salinan[100];
+    for (int i = 0; i < n; i++) salinan[i] = a[i];
+    urutkan(salinan, n);
+    if (n % 2 == 1) return salinan[n / 2];
+    return (salinan[n / 2 - 1] + salinan[n / 2]) / 2.0;
+}
+
+int main() {
+    int nilai[] = {78, 92, 65, 88, 74, 95, 81, 69, 88, 90};
+    int n = 10;
+
+    printf("Data        : ");
+    for (int i = 0; i < n; i++) printf("%d ", nilai[i]);
+    printf("\\nNilai min   : %d\\n", nilaiMin(nilai, n));
+    printf("Nilai maks  : %d\\n", nilaiMaks(nilai, n));
+    printf("Rata-rata   : %.2f\\n", rataRata(nilai, n));
+    printf("Median      : %.1f\\n", median(nilai, n));
+    return 0;
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_41",
+    slug: "cpp-daftar-tugas-struct-vector",
+    owner: "seed_u_rizky",
+    title: "C++: Daftar Tugas dengan Struct & Vector",
+    language: "cpp",
+    views: 92,
+    likes: 5,
+    likeShift: 29,
+    createdDaysAgo: 12,
+    createdHour: 7,
+    updatedDaysAgo: 4,
+    updatedHour: 5,
+    files: [
+      {
+        name: "main.cpp",
+        language: "cpp",
+        content: `// Pengelola daftar tugas (to-do) memakai struct + vector:
+// tambah tugas, tandai selesai, tampilkan yang belum
+// selesai, dan hitung persen kemajuan. Pola dasar CRUD.
+
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+struct Tugas {
+    string judul;
+    bool selesai;
+};
+
+vector<Tugas> daftar;
+
+void tambah(string judul) {
+    daftar.push_back({judul, false});
+}
+
+void tandaiSelesai(int nomor) {
+    if (nomor >= 1 && nomor <= (int)daftar.size()) {
+        daftar[nomor - 1].selesai = true;
+    }
+}
+
+void tampilkan(bool hanyaBelum) {
+    for (int i = 0; i < (int)daftar.size(); i++) {
+        if (hanyaBelum && daftar[i].selesai) continue;
+        cout << (i + 1) << ". [" << (daftar[i].selesai ? "x" : " ") << "] "
+             << daftar[i].judul << endl;
+    }
+}
+
+int main() {
+    tambah("Belajar struct dan vector");
+    tambah("Buat program kasir sederhana");
+    tambah("Upload project ke playground");
+    tambah("Rapikan catatan kuliah");
+
+    tandaiSelesai(1);
+    tandaiSelesai(3);
+
+    cout << "--- Semua tugas ---" << endl;
+    tampilkan(false);
+    cout << "\\n--- Yang belum selesai ---" << endl;
+    tampilkan(true);
+
+    int selesai = 0;
+    for (Tugas t : daftar) if (t.selesai) selesai++;
+    cout << "\\nKemajuan: " << selesai << "/" << daftar.size()
+         << " (" << (selesai * 100 / (int)daftar.size()) << "%)" << endl;
+    return 0;
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_42",
+    slug: "cpp-kalkulator-bmi-kategori",
+    owner: "seed_u_dewi",
+    title: "C++: Kalkulator BMI & Kategori Kesehatan",
+    language: "cpp",
+    views: 78,
+    likes: 4,
+    likeShift: 30,
+    createdDaysAgo: 9,
+    createdHour: 5,
+    updatedDaysAgo: 2,
+    updatedHour: 3,
+    files: [
+      {
+        name: "main.cpp",
+        language: "cpp",
+        content: `// Menghitung BMI (Indeks Massa Tubuh) untuk sekelompok
+// orang sekaligus: BMI = berat (kg) / tinggi (m) kuadrat,
+// lalu dikelompokkan ke kategori standar dan diringkas.
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+struct Orang {
+    string nama;
+    double beratKg;
+    double tinggiCm;
+};
+
+double hitungBmi(const Orang& o) {
+    double tinggiM = o.tinggiCm / 100.0;
+    return o.beratKg / (tinggiM * tinggiM);
+}
+
+string kategori(double bmi) {
+    if (bmi < 18.5) return "Kurus";
+    if (bmi < 25.0) return "Normal";
+    if (bmi < 30.0) return "Gemuk";
+    return "Obesitas";
+}
+
+int main() {
+    vector<Orang> orang = {
+        {"Budi", 68, 170},
+        {"Sari", 52, 158},
+        {"Andi", 85, 172},
+        {"Dewi", 45, 160},
+        {"Rina", 74, 165},
+    };
+
+    cout << fixed << setprecision(1);
+    cout << left << setw(8) << "Nama" << setw(8) << "BMI" << "Kategori" << endl;
+    cout << "---------------------------" << endl;
+
+    int normal = 0;
+    for (const Orang& o : orang) {
+        double bmi = hitungBmi(o);
+        string kat = kategori(bmi);
+        if (kat == "Normal") normal++;
+        cout << left << setw(8) << o.nama << setw(8) << bmi << kat << endl;
+    }
+
+    cout << "\\nKategori normal: " << normal << " dari " << orang.size() << " orang" << endl;
+    return 0;
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_43",
+    slug: "go-manajemen-inventaris-struct-method",
+    owner: "seed_u_bagus",
+    title: "Go: Manajemen Inventaris dengan Struct & Method",
+    language: "go",
+    views: 102,
+    likes: 6,
+    likeShift: 31,
+    createdDaysAgo: 14,
+    createdHour: 4,
+    updatedDaysAgo: 6,
+    updatedHour: 7,
+    files: [
+      {
+        name: "main.go",
+        language: "go",
+        content: `// Mengelola stok gudang kecil di Go: struct Barang dengan
+// method tambah/kurangi stok, pencarian, peringatan stok
+// menipis, dan total nilai persediaan.
+
+package main
+
+import "fmt"
+
+type Barang struct {
+	Nama  string
+	Harga int
+	Stok  int
+}
+
+// Method dengan pointer receiver: mengubah data barang aslinya.
+func (b *Barang) TambahStok(jumlah int) {
+	b.Stok += jumlah
+	fmt.Printf("Stok %s bertambah %d -> %d\\n", b.Nama, jumlah, b.Stok)
+}
+
+func (b *Barang) KurangiStok(jumlah int) bool {
+	if jumlah > b.Stok {
+		fmt.Printf("Stok %s tidak cukup! (sisa %d, diminta %d)\\n", b.Nama, b.Stok, jumlah)
+		return false
+	}
+	b.Stok -= jumlah
+	fmt.Printf("Stok %s berkurang %d -> %d\\n", b.Nama, jumlah, b.Stok)
+	return true
+}
+
+func rupiah(n int) string {
+	s := fmt.Sprintf("%d", n)
+	hasil := ""
+	for i, c := range s {
+		if i > 0 && (len(s)-i)%3 == 0 {
+			hasil += "."
+		}
+		hasil += string(c)
+	}
+	return "Rp" + hasil
+}
+
+func main() {
+	gudang := []*Barang{
+		{Nama: "Kopi Tubruk", Harga: 18000, Stok: 24},
+		{Nama: "Teh Melati", Harga: 12000, Stok: 4},
+		{Nama: "Gula Pasir", Harga: 17000, Stok: 40},
+		{Nama: "Mie Instan", Harga: 3500, Stok: 3},
+	}
+
+	gudang[0].KurangiStok(10)
+	gudang[1].TambahStok(20)
+	gudang[3].KurangiStok(50) // gagal: stok kurang
+
+	fmt.Println("\\n--- Peringatan stok menipis (<= 5) ---")
+	for _, b := range gudang {
+		if b.Stok <= 5 {
+			fmt.Printf("PERINGATAN: %s sisa %d\\n", b.Nama, b.Stok)
+		}
+	}
+
+	total := 0
+	for _, b := range gudang {
+		total += b.Harga * b.Stok
+	}
+	fmt.Println("\\nTotal nilai persediaan:", rupiah(total))
+}`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_44",
+    slug: "go-analisis-teks-frekuensi-kata",
+    owner: "seed_u_nabila",
+    title: "Go: Analisis Teks — Frekuensi Kata & Statistik",
+    language: "go",
+    views: 86,
+    likes: 5,
+    likeShift: 32,
+    createdDaysAgo: 10,
+    createdHour: 6,
+    updatedDaysAgo: 3,
+    updatedHour: 5,
+    files: [
+      {
+        name: "main.go",
+        language: "go",
+        content: `// Analisis teks sederhana di Go: hitung jumlah kata,
+// kalimat, kata unik, dan kata yang paling sering muncul
+// (frekuensi) memakai map + sort. Berguna untuk SEO,
+// ringkasan dokumen, atau analisis komentar.
+
+package main
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+type KataHitung struct {
+	Kata   string
+	Jumlah int
+}
+
+func bersihkan(kata string) string {
+	kata = strings.ToLower(kata)
+	return strings.Trim(kata, ".,!?;:\\"()")
+}
+
+func main() {
+	teks := "Belajar Go itu menyenangkan. Go cepat, Go sederhana, " +
+		"dan Go banyak dipakai untuk membuat server. Kalau kamu suka " +
+		"membuat program yang cepat, belajar Go adalah pilihan tepat."
+
+	kataKata := strings.Fields(teks)
+	frekuensi := make(map[string]int)
+	for _, k := range kataKata {
+		frekuensi[bersihkan(k)]++
+	}
+
+	jumlahKalimat := strings.Count(teks, ".")
+	fmt.Println("Jumlah kata   :", len(kataKata))
+	fmt.Println("Jumlah kalimat:", jumlahKalimat)
+	fmt.Println("Kata unik     :", len(frekuensi))
+
+	// urutkan dari yang paling sering muncul
+	var daftar []KataHitung
+	for kata, jumlah := range frekuensi {
+		daftar = append(daftar, KataHitung{kata, jumlah})
+	}
+	sort.Slice(daftar, func(i, j int) bool {
+		if daftar[i].Jumlah == daftar[j].Jumlah {
+			return daftar[i].Kata < daftar[j].Kata
+		}
+		return daftar[i].Jumlah > daftar[j].Jumlah
+	})
+
+	fmt.Println("\\n5 kata teratas:")
+	for i := 0; i < 5 && i < len(daftar); i++ {
+		fmt.Printf("%d. %s (%dx)\\n", i+1, daftar[i].Kata, daftar[i].Jumlah)
+	}
+}`,
+      },
+    ],
+  },
 ];
 
 // ---------- Log eksekusi ----------
@@ -1900,6 +3616,26 @@ const EXEC_SPECS: ExecSpec[] = [
   ["seed_p_22", "seed_u_rina", 0, 8, "ok", 1710],
   ["seed_p_11", "seed_u_eko", 0, 9, "ok", 25],
   ["seed_p_06", "seed_u_nabila", 0, 10, "ok", 121],
+  ["seed_p_23", "seed_u_putri", 9, 2, "ok", 88],
+  ["seed_p_29", "seed_u_rizky", 9, 4, "ok", 176],
+  ["seed_p_35", "seed_u_eko", 8, 3, "ok", 1290],
+  ["seed_p_37", "seed_u_dimas", 8, 6, "ok", 1910],
+  ["seed_p_43", "seed_u_bagus", 7, 2, "ok", 2140],
+  ["seed_p_25", "seed_u_andika", 6, 5, "ok", 43],
+  ["seed_p_31", "seed_u_putri", 6, 7, "ok", 108],
+  ["seed_p_24", "seed_u_rina", 5, 1, "ok", 95],
+  ["seed_p_26", "seed_u_eko", 5, 4, "ok", 38],
+  ["seed_p_38", "seed_u_putri", 4, 3, "ok", 2020],
+  ["seed_p_30", "seed_u_dewi", 4, 6, "ok", 204],
+  ["seed_p_41", "seed_u_rizky", 3, 2, "ok", 1680],
+  ["seed_p_27", "seed_u_salsa", 3, 5, "ok", 137],
+  ["seed_p_36", "seed_u_rina", 2, 4, "ok", 1150],
+  ["seed_p_44", "seed_u_nabila", 2, 7, "ok", 1730],
+  ["seed_p_39", "seed_u_andika", 1, 3, "ok", 1440],
+  ["seed_p_32", "seed_u_fajar", 1, 6, "ok", 97],
+  ["seed_p_28", "seed_u_dimas", 0, 2, "ok", 129],
+  ["seed_p_40", "seed_u_citra", 0, 5, "ok", 1520],
+  ["seed_p_42", "seed_u_dewi", 0, 8, "ok", 1660],
 ];
 
 const PROJECT_LANG: Record<string, string> = Object.fromEntries(
