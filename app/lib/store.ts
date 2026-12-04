@@ -10,9 +10,9 @@ import { buildOrganicSeed, SEED_VERSION } from "./seed";
 // ============================================================
 // Store: SELURUH state aplikasi = satu dokumen JSON.
 // Prioritas backend:
-//  1. Neon Postgres — bila DATABASE_URL (atau NEON_DATABASE_URL /
-//     POSTGRES_URL dari integrasi Vercel-Neon) terisi. Satu baris JSONB
-//     tabel app_state; tabel dibuat otomatis. Gagal query = THROW
+//  1. Neon Postgres — bila ada connection string Neon (lihat
+//     resolveDatabaseUrl di bawah). Satu baris JSONB tabel
+//     app_state; tabel dibuat otomatis. Gagal query = THROW
 //     (anti split-brain; jangan diam-diam pindah sumber).
 //     Bila Neon masih kosong dan Supabase terkonfigurasi, state live
 //     dari Supabase diimpor SATU KALI ke Neon, lalu Neon yang melayani.
@@ -21,8 +21,54 @@ import { buildOrganicSeed, SEED_VERSION } from "./seed";
 // Pola yang sama seperti TimelineIT & UndanganKita.
 // ============================================================
 
-const DATABASE_URL =
-  process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.POSTGRES_URL || "";
+/** Host dari connection string (untuk sanitasi kandidat di bawah). */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    const m = url.match(/@([^/:?]+)/);
+    return m ? m[1] : "";
+  }
+}
+
+/**
+ * Resolusi connection string Neon, urutan prioritas:
+ *  1. DATABASE_URL
+ *  2. Env berprefiks integrasi Vercel-Neon: saat Neon dihubungkan
+ *     lewat integrasi Vercel, Vercel membuat env TERKUNCI bernama
+ *     <PREFIX>_DATABASE_URL (mis. UNDANGANKITA_DATABASE_URL) —
+ *     tidak ada DATABASE_URL polos dan nilainya tidak bisa diedit.
+ *     Pindai semua kunci berakhiran _DATABASE_URL kecuali varian
+ *     _DATABASE_URL_UNPOOLED; urutkan nama, ambil yang pertama.
+ *  3. NEON_DATABASE_URL
+ *  4. POSTGRES_URL
+ * Sanitasi host: integrasi Supabase lama juga menyuntik POSTGRES_URL
+ * berisi string pooler Supabase. Bila string itu dipakai sebagai URL
+ * Neon, driver Neon gagal total (ENOTFOUND api.pooler.supabase.com)
+ * dan semua endpoint data 500. Jadi kandidat ber-host supabase.com
+ * dilewati selama masih ada kandidat lain; bila SEMUA kandidat
+ * Supabase, kandidat pertama tetap dipakai (perilaku lama).
+ */
+function resolveDatabaseUrl(): string {
+  const candidates: string[] = [];
+  const push = (v?: string) => {
+    if (v && !candidates.includes(v)) candidates.push(v);
+  };
+
+  push(process.env.DATABASE_URL);
+  const prefixedKeys = Object.keys(process.env)
+    .filter((k) => k.endsWith("_DATABASE_URL") && !k.endsWith("_DATABASE_URL_UNPOOLED"))
+    .sort();
+  for (const k of prefixedKeys) push(process.env[k]);
+  push(process.env.NEON_DATABASE_URL);
+  push(process.env.POSTGRES_URL);
+
+  if (candidates.length === 0) return "";
+  const nonSupabase = candidates.find((c) => !hostOf(c).includes("supabase.com"));
+  return nonSupabase ?? candidates[0];
+}
+
+const DATABASE_URL = resolveDatabaseUrl();
 export const USING_NEON = Boolean(DATABASE_URL);
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
