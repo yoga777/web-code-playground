@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
+import { neon } from "@neondatabase/serverless";
 import type { AppState, Project, ThemePrefs, User } from "./types";
 import { DEFAULT_THEME } from "./types";
 import { toLanguageConfigs } from "./catalog";
@@ -8,11 +9,21 @@ import { buildOrganicSeed, SEED_VERSION } from "./seed";
 
 // ============================================================
 // Store: SELURUH state aplikasi = satu dokumen JSON.
-// - Bila env Supabase terisi  -> satu baris JSONB tabel app_state (REST).
-//   Gagal fetch = THROW (anti split-brain; jangan diam-diam pindah sumber).
-// - Bila env kosong           -> fallback file data/db.json (dev lokal).
-// Pola yang sama seperti UndanganKita.
+// Prioritas backend:
+//  1. Neon Postgres — bila DATABASE_URL (atau NEON_DATABASE_URL /
+//     POSTGRES_URL dari integrasi Vercel-Neon) terisi. Satu baris JSONB
+//     tabel app_state; tabel dibuat otomatis. Gagal query = THROW
+//     (anti split-brain; jangan diam-diam pindah sumber).
+//     Bila Neon masih kosong dan Supabase terkonfigurasi, state live
+//     dari Supabase diimpor SATU KALI ke Neon, lalu Neon yang melayani.
+//  2. Supabase REST  — bila env Supabase terisi (jalur lama, fallback).
+//  3. File data/db.json — dev lokal tanpa env.
+// Pola yang sama seperti TimelineIT & UndanganKita.
 // ============================================================
+
+const DATABASE_URL =
+  process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.POSTGRES_URL || "";
+export const USING_NEON = Boolean(DATABASE_URL);
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -54,7 +65,7 @@ function makeUser(email: string, name: string, password: string, role: User["rol
 function seedState(): AppState {
   const admin = makeUser("admin@demo.id", "Admin Playground", "admin123", "admin");
   const demo = makeUser("user@demo.id", "Pengguna Demo", "user123", "user");
-  // Dataset contoh organik v2 (persona + project + log eksekusi).
+  // Dataset contoh organik terbaru (persona + project + log eksekusi).
   const organic = buildOrganicSeed(Date.now(), [demo.id, admin.id]);
   return {
     users: [admin, demo, ...organic.users],
@@ -111,6 +122,40 @@ function migrateSeed(state: AppState): void {
   state.seedVersion = SEED_VERSION;
 }
 
+// ---------- Backend: Neon Postgres ----------
+let neonTableReady: Promise<void> | null = null;
+
+function neonSql() {
+  return neon(DATABASE_URL);
+}
+
+async function neonEnsureTable(): Promise<void> {
+  if (!neonTableReady) {
+    neonTableReady = (async () => {
+      await neonSql().query(
+        "create table if not exists app_state (id int primary key, state jsonb not null default '{}'::jsonb, updated_at timestamptz not null default now())"
+      );
+    })();
+  }
+  await neonTableReady;
+}
+
+async function neonLoad(): Promise<AppState | null> {
+  await neonEnsureTable();
+  const rows: any = await neonSql().query("select state from app_state where id=1");
+  if (!rows || rows.length === 0) return null;
+  const s = rows[0].state;
+  return (typeof s === "string" ? JSON.parse(s) : s) as AppState;
+}
+
+async function neonSave(state: AppState): Promise<void> {
+  await neonEnsureTable();
+  await neonSql().query(
+    "insert into app_state (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do update set state=excluded.state, updated_at=now()",
+    [JSON.stringify(state)]
+  );
+}
+
 // ---------- Backend: Supabase REST ----------
 async function supabaseLoad(): Promise<AppState | null> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?id=eq.1&select=state`, {
@@ -158,7 +203,20 @@ async function fileSave(state: AppState): Promise<void> {
 // ---------- API publik store ----------
 export async function loadState(): Promise<AppState> {
   let state: AppState | null;
-  if (USING_SUPABASE) {
+  if (USING_NEON) {
+    state = await neonLoad(); // throw bila gagal — anti split-brain
+    if (!state && USING_SUPABASE) {
+      // Impor SATU KALI: Neon belum punya baris app_state, tetapi
+      // Supabase terkonfigurasi -> pindahkan state live apa adanya.
+      // Baris Neon yang sudah terisi TIDAK pernah ditimpa impor ini.
+      const dariSupabase = await supabaseLoad();
+      if (dariSupabase) {
+        await neonSave(dariSupabase);
+        console.log("[store] State diimpor satu kali dari Supabase ke Neon (baris app_state dibuat di Neon).");
+        state = dariSupabase;
+      }
+    }
+  } else if (USING_SUPABASE) {
     state = await supabaseLoad(); // throw bila gagal — anti split-brain
   } else {
     state = await fileLoad();
@@ -195,7 +253,9 @@ export async function loadState(): Promise<AppState> {
 }
 
 export async function saveState(state: AppState): Promise<void> {
-  if (USING_SUPABASE) {
+  if (USING_NEON) {
+    await neonSave(state);
+  } else if (USING_SUPABASE) {
     await supabaseSave(state);
   } else {
     await fileSave(state);
