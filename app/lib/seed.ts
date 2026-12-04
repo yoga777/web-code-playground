@@ -3,11 +3,13 @@ import type { Execution, Project, ProjectFile, User } from "./types";
 import { DEFAULT_THEME } from "./types";
 
 // ============================================================
-// Seed ORGANIK v3 — dataset contoh yang terasa seperti komunitas
+// Seed ORGANIK v5 — dataset contoh yang terasa seperti komunitas
 // sungguhan, tapi isinya kini kode SIAP PAKAI untuk developer:
 // komponen UI (slider, modal, navbar), utilitas, dan pola data
-// untuk SEMUA bahasa (4 contoh per bahasa, 44 project). Penulis
-// beragam, tanggal menyebar, views/likes ekor panjang.
+// untuk SEMUA bahasa (4 contoh per bahasa, 44 project), ditambah
+// 5 game HTML5 utuh yang bisa dimainkan (Ular, Breakout, Tetris,
+// Flappy, Memori Kartu) — total 49 project. Penulis beragam,
+// tanggal menyebar, views/likes ekor panjang.
 //
 // Semua nilai RANCANGAN (deterministik): angka views/likes dan
 // isi likedBy ditulis eksplisit di file ini — tidak ada
@@ -21,7 +23,7 @@ import { DEFAULT_THEME } from "./types";
 // pun, dan alamat emailnya fiktif.
 // ============================================================
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 const DAY = 86400000;
 
@@ -3567,6 +3569,1507 @@ func main() {
       },
     ],
   },
+  {
+    id: "seed_p_45",
+    slug: "game-ular-canvas-main-di-hp",
+    owner: "seed_u_bagus",
+    title: "Game Ular pakai Canvas — Akhirnya Bisa Main di HP",
+    language: "website",
+    views: 418,
+    likes: 13,
+    likeShift: 33,
+    createdDaysAgo: 18,
+    createdHour: 4,
+    updatedDaysAgo: 6,
+    updatedHour: 7,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Ular — Canvas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Game Ular 🐍</h1>
+  <p class="info">Skor: <b id="skor">0</b> &nbsp;|&nbsp; Rekor sesi ini: <b id="rekor">0</b></p>
+
+  <div class="panggung">
+    <canvas id="kanvas" width="400" height="400"></canvas>
+    <div class="layar" id="layar">
+      <h2 id="layarJudul">Siap main?</h2>
+      <p id="layarPesan">Pakai tombol panah atau WASD di keyboard.
+        Kalau main di HP, pakai tombol arah di bawah papan.</p>
+      <button id="btnMulai">Mulai</button>
+    </div>
+  </div>
+
+  <!-- tombol arah buat layar sentuh -->
+  <div class="sentuh">
+    <button data-arah="atas" aria-label="Atas">▲</button>
+    <div class="sentuh-baris">
+      <button data-arah="kiri" aria-label="Kiri">◀</button>
+      <button data-arah="bawah" aria-label="Bawah">▼</button>
+      <button data-arah="kanan" aria-label="Kanan">▶</button>
+    </div>
+  </div>
+
+  <p class="catatan">Makan apel = +10 poin. Tiap 50 poin ularnya makin ngebut. Jangan nabrak ya.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `body {
+  font-family: sans-serif;
+  background: #0b1526;
+  color: #e8eef7;
+  text-align: center;
+  margin: 0;
+  padding: 20px 12px 40px;
+}
+h1 { font-size: 26px; margin: 4px 0 6px; }
+.info { color: #9db0c8; margin: 0 0 14px; }
+.info b { color: #4ade80; }
+.panggung {
+  position: relative;
+  width: 400px;
+  max-width: 92vw;
+  margin: 0 auto;
+}
+canvas {
+  background: #0f1f16;
+  border: 2px solid #22c55e;
+  border-radius: 10px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.layar {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 12, 8, .82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 20px;
+}
+.layar h2 { margin: 0; font-size: 24px; }
+.layar p { margin: 0 0 10px; color: #c6d4e6; max-width: 300px; }
+.layar button {
+  background: #22c55e;
+  color: #06130a;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 26px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.layar button:hover { background: #4ade80; }
+.sentuh {
+  margin: 16px auto 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.sentuh button {
+  width: 58px;
+  height: 48px;
+  font-size: 18px;
+  border-radius: 10px;
+  border: 1px solid #2b4a35;
+  background: #14261b;
+  color: #4ade80;
+  cursor: pointer;
+}
+.sentuh-baris { display: flex; gap: 6px; }
+@media (max-width: 640px) {
+  .sentuh { display: flex; }
+}
+.catatan { color: #7e93b0; font-size: 13px; margin-top: 16px; }`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Game ular klasik pakai canvas. Ular makan apel, badannya
+// makin panjang, dan tiap 50 poin kecepatannya naik.
+// Rekor cuma disimpan di variabel (bukan localStorage) supaya
+// tetap jalan di dalam iframe sandbox playground.
+
+const kanvas = document.getElementById("kanvas");
+const ctx = kanvas.getContext("2d");
+const SEL = 20; // ukuran satu kotak dalam piksel
+const KOLOM = kanvas.width / SEL;
+const BARIS = kanvas.height / SEL;
+
+let ular = [];
+let arah = { x: 1, y: 0 };
+let arahBerikut = { x: 1, y: 0 };
+let makanan = { x: 14, y: 10 };
+let skor = 0;
+let rekor = 0;
+let jeda = 160; // ms antar langkah, makin kecil makin cepat
+let timer = null;
+
+const elSkor = document.getElementById("skor");
+const elRekor = document.getElementById("rekor");
+const layar = document.getElementById("layar");
+
+function makananBaru() {
+  // cari kotak kosong yang tidak lagi ditempati badan ular
+  let p;
+  do {
+    p = {
+      x: Math.floor(Math.random() * KOLOM),
+      y: Math.floor(Math.random() * BARIS),
+    };
+  } while (ular.some((u) => u.x === p.x && u.y === p.y));
+  makanan = p;
+}
+
+function mulai() {
+  ular = [
+    { x: 10, y: 10 },
+    { x: 9, y: 10 },
+    { x: 8, y: 10 },
+  ];
+  arah = { x: 1, y: 0 };
+  arahBerikut = { x: 1, y: 0 };
+  skor = 0;
+  jeda = 160;
+  elSkor.textContent = skor;
+  makananBaru();
+  gambar();
+  layar.style.display = "none";
+  clearInterval(timer);
+  timer = setInterval(langkah, jeda);
+}
+
+function langkah() {
+  arah = arahBerikut;
+  const kepala = { x: ular[0].x + arah.x, y: ular[0].y + arah.y };
+
+  // nabrak dinding atau badan sendiri = game over
+  const nabrakBadan = ular.some((u) => u.x === kepala.x && u.y === kepala.y);
+  if (kepala.x < 0 || kepala.y < 0 || kepala.x >= KOLOM || kepala.y >= BARIS || nabrakBadan) {
+    gameOver();
+    return;
+  }
+
+  ular.unshift(kepala);
+  if (kepala.x === makanan.x && kepala.y === makanan.y) {
+    skor += 10;
+    elSkor.textContent = skor;
+    makananBaru();
+    if (skor % 50 === 0 && jeda > 70) {
+      jeda -= 15;
+      clearInterval(timer);
+      timer = setInterval(langkah, jeda);
+    }
+  } else {
+    ular.pop(); // ekor ikut maju kalau tidak makan
+  }
+  gambar();
+}
+
+function gambar() {
+  ctx.fillStyle = "#0f1f16";
+  ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+
+  // apel
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.arc(makanan.x * SEL + SEL / 2, makanan.y * SEL + SEL / 2, SEL / 2 - 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // badan ular, kepala warnanya lebih terang
+  ular.forEach((u, i) => {
+    ctx.fillStyle = i === 0 ? "#4ade80" : "#22c55e";
+    ctx.fillRect(u.x * SEL + 1, u.y * SEL + 1, SEL - 2, SEL - 2);
+  });
+}
+
+function gameOver() {
+  clearInterval(timer);
+  timer = null;
+  rekor = Math.max(rekor, skor);
+  elRekor.textContent = rekor;
+  document.getElementById("layarJudul").textContent = "Game Over!";
+  document.getElementById("layarPesan").textContent =
+    "Skor akhir kamu " + skor + ". Rekor sesi ini " + rekor + ". Berani coba lagi?";
+  document.getElementById("btnMulai").textContent = "Main Lagi";
+  layar.style.display = "flex";
+}
+
+function ubahArah(x, y) {
+  // putar balik langsung tidak boleh, nanti nabrak leher sendiri
+  if (arah.x === -x && arah.y === -y) return;
+  arahBerikut = { x: x, y: y };
+}
+
+document.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "arrowup" || k === "w") { ubahArah(0, -1); e.preventDefault(); }
+  else if (k === "arrowdown" || k === "s") { ubahArah(0, 1); e.preventDefault(); }
+  else if (k === "arrowleft" || k === "a") { ubahArah(-1, 0); e.preventDefault(); }
+  else if (k === "arrowright" || k === "d") { ubahArah(1, 0); e.preventDefault(); }
+  else if (k === " " && !timer) { mulai(); e.preventDefault(); }
+});
+
+// tombol arah di layar (buat HP)
+document.querySelectorAll(".sentuh button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const a = b.getAttribute("data-arah");
+    if (a === "atas") ubahArah(0, -1);
+    else if (a === "bawah") ubahArah(0, 1);
+    else if (a === "kiri") ubahArah(-1, 0);
+    else if (a === "kanan") ubahArah(1, 0);
+  });
+});
+
+document.getElementById("btnMulai").onclick = mulai;
+
+// tampilan awal sebelum permainan dimulai
+ular = [
+  { x: 10, y: 10 },
+  { x: 9, y: 10 },
+  { x: 8, y: 10 },
+];
+gambar();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_46",
+    slug: "breakout-pantul-bola-hancurkan-bata",
+    owner: "seed_u_putri",
+    title: "Breakout: Pantul Bola Hancurkan Bata",
+    language: "website",
+    views: 356,
+    likes: 13,
+    likeShift: 34,
+    createdDaysAgo: 15,
+    createdHour: 6,
+    updatedDaysAgo: 5,
+    updatedHour: 3,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Breakout — Pantul Bola</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Breakout 🧱</h1>
+  <p class="info">
+    Skor: <b id="skor">0</b> &nbsp;|&nbsp;
+    Nyawa: <b id="nyawa">3</b> &nbsp;|&nbsp;
+    Bata tersisa: <b id="sisa">0</b>
+  </p>
+
+  <div class="panggung">
+    <canvas id="kanvas" width="480" height="420"></canvas>
+    <div class="layar" id="layar">
+      <h2 id="layarJudul">Hancurkan semua bata!</h2>
+      <p id="layarPesan">Gerakkan paddle pakai mouse atau sentuhan.
+        Klik papan / tekan Spasi untuk melempar bola.</p>
+      <button id="btnMulai">Mulai</button>
+    </div>
+  </div>
+
+  <p class="catatan">Bola memantul dari dinding, paddle, dan bata. Kalau bola jatuh, nyawa berkurang satu.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `body {
+  font-family: sans-serif;
+  background: #101828;
+  color: #e8eef7;
+  text-align: center;
+  margin: 0;
+  padding: 20px 12px 40px;
+}
+h1 { font-size: 26px; margin: 4px 0 6px; }
+.info { color: #9db0c8; margin: 0 0 14px; }
+.info b { color: #fbbf24; }
+.panggung {
+  position: relative;
+  width: 480px;
+  max-width: 94vw;
+  margin: 0 auto;
+}
+canvas {
+  background: #0a1120;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+}
+.layar {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 20, .82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 20px;
+}
+.layar h2 { margin: 0; font-size: 24px; }
+.layar p { margin: 0 0 10px; color: #c6d4e6; max-width: 320px; }
+.layar button {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 26px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.layar button:hover { background: #3b82f6; }
+.catatan { color: #7e93b0; font-size: 13px; margin-top: 16px; }`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Breakout: pantulkan bola pakai paddle, hancurkan semua bata.
+// Fisikanya sederhana saja: kecepatan x/y dibalik tandanya
+// setiap kali bola menabrak sesuatu.
+
+const kanvas = document.getElementById("kanvas");
+const ctx = kanvas.getContext("2d");
+const W = kanvas.width;
+const H = kanvas.height;
+
+const paddle = { w: 84, h: 12, x: W / 2 - 42, y: H - 26, cepat: 7 };
+const bola = { x: W / 2, y: H - 40, r: 8, vx: 0, vy: 0 };
+const KECEPATAN = 3.4;
+
+const BARIS = 5;
+const KOLOM = 7;
+const BATA_W = 58;
+const BATA_H = 18;
+const JARAK = 8;
+const OFFSET_X = (W - (KOLOM * BATA_W + (KOLOM - 1) * JARAK)) / 2;
+const OFFSET_Y = 46;
+const WARNA_BARIS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6"];
+
+let bata = [];
+let skor = 0;
+let nyawa = 3;
+let status = "belum"; // belum | nempel | main | selesai
+let tombol = { kiri: false, kanan: false };
+let raf = null;
+
+const elSkor = document.getElementById("skor");
+const elNyawa = document.getElementById("nyawa");
+const elSisa = document.getElementById("sisa");
+const layar = document.getElementById("layar");
+
+function buatBata() {
+  bata = [];
+  for (let b = 0; b < BARIS; b++) {
+    for (let k = 0; k < KOLOM; k++) {
+      bata.push({
+        x: OFFSET_X + k * (BATA_W + JARAK),
+        y: OFFSET_Y + b * (BATA_H + JARAK),
+        hidup: true,
+        warna: WARNA_BARIS[b],
+      });
+    }
+  }
+}
+
+function segarkanInfo() {
+  elSkor.textContent = skor;
+  elNyawa.textContent = nyawa;
+  elSisa.textContent = bata.filter((b) => b.hidup).length;
+}
+
+function bolaNempel() {
+  bola.x = paddle.x + paddle.w / 2;
+  bola.y = paddle.y - bola.r - 1;
+  bola.vx = 0;
+  bola.vy = 0;
+  status = "nempel";
+}
+
+function lemparBola() {
+  if (status !== "nempel") return;
+  // arah awal agak acak, tapi total kecepatan selalu sama
+  bola.vx = (Math.random() * 2 - 1) * KECEPATAN * 0.6;
+  bola.vy = -Math.sqrt(KECEPATAN * KECEPATAN - bola.vx * bola.vx);
+  status = "main";
+}
+
+function mulai() {
+  skor = 0;
+  nyawa = 3;
+  buatBata();
+  bolaNempel();
+  segarkanInfo();
+  layar.style.display = "none";
+  if (!raf) raf = requestAnimationFrame(putaran);
+}
+
+function selesai(judul, pesan, tombolLabel) {
+  status = "selesai";
+  document.getElementById("layarJudul").textContent = judul;
+  document.getElementById("layarPesan").textContent = pesan;
+  document.getElementById("btnMulai").textContent = tombolLabel;
+  layar.style.display = "flex";
+}
+
+function putaran() {
+  raf = requestAnimationFrame(putaran);
+
+  // gerak paddle dari keyboard
+  if (tombol.kiri) paddle.x -= paddle.cepat;
+  if (tombol.kanan) paddle.x += paddle.cepat;
+  paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+
+  if (status === "nempel") bolaNempelPosisi();
+  if (status === "main") gerakBola();
+  gambar();
+}
+
+function bolaNempelPosisi() {
+  bola.x = paddle.x + paddle.w / 2;
+  bola.y = paddle.y - bola.r - 1;
+}
+
+function gerakBola() {
+  bola.x += bola.vx;
+  bola.y += bola.vy;
+
+  // dinding kiri/kanan/atas
+  if (bola.x - bola.r < 0) { bola.x = bola.r; bola.vx *= -1; }
+  if (bola.x + bola.r > W) { bola.x = W - bola.r; bola.vx *= -1; }
+  if (bola.y - bola.r < 0) { bola.y = bola.r; bola.vy *= -1; }
+
+  // jatuh ke bawah: nyawa berkurang
+  if (bola.y - bola.r > H) {
+    nyawa--;
+    segarkanInfo();
+    if (nyawa <= 0) {
+      selesai("Game Over!", "Bola jatuh tiga kali. Skor akhir kamu " + skor + ".", "Main Lagi");
+    } else {
+      bolaNempel();
+    }
+    return;
+  }
+
+  // tabrakan paddle: sudut pantul tergantung titik kena
+  if (
+    bola.vy > 0 &&
+    bola.y + bola.r >= paddle.y &&
+    bola.y + bola.r <= paddle.y + paddle.h + 4 &&
+    bola.x >= paddle.x &&
+    bola.x <= paddle.x + paddle.w
+  ) {
+    const relatif = (bola.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2); // -1..1
+    const cepat = Math.sqrt(bola.vx * bola.vx + bola.vy * bola.vy);
+    const sudut = relatif * (Math.PI / 3); // maksimal 60 derajat
+    bola.vx = Math.sin(sudut) * cepat;
+    bola.vy = -Math.cos(sudut) * cepat;
+    bola.y = paddle.y - bola.r - 1;
+  }
+
+  // tabrakan bata
+  for (const b of bata) {
+    if (!b.hidup) continue;
+    if (
+      bola.x + bola.r > b.x &&
+      bola.x - bola.r < b.x + BATA_W &&
+      bola.y + bola.r > b.y &&
+      bola.y - bola.r < b.y + BATA_H
+    ) {
+      b.hidup = false;
+      bola.vy *= -1;
+      skor += 10;
+      segarkanInfo();
+      if (bata.every((x) => !x.hidup)) {
+        selesai("Kamu Menang! 🎉", "Semua bata hancur. Skor sempurna: " + skor + " poin.", "Main Lagi");
+      }
+      break;
+    }
+  }
+}
+
+function gambar() {
+  ctx.fillStyle = "#0a1120";
+  ctx.fillRect(0, 0, W, H);
+
+  for (const b of bata) {
+    if (!b.hidup) continue;
+    ctx.fillStyle = b.warna;
+    ctx.fillRect(b.x, b.y, BATA_W, BATA_H);
+  }
+
+  ctx.fillStyle = "#e8eef7";
+  ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath();
+  ctx.arc(bola.x, bola.y, bola.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// kontrol mouse & sentuh: paddle mengikuti posisi penunjuk
+function gerakPenunjuk(clientX) {
+  const kotak = kanvas.getBoundingClientRect();
+  const x = ((clientX - kotak.left) / kotak.width) * W;
+  paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w / 2));
+}
+kanvas.addEventListener("mousemove", (e) => gerakPenunjuk(e.clientX));
+kanvas.addEventListener("touchmove", (e) => {
+  gerakPenunjuk(e.touches[0].clientX);
+  e.preventDefault();
+}, { passive: false });
+kanvas.addEventListener("click", lemparBola);
+
+document.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") tombol.kiri = true;
+  if (k === "arrowright" || k === "d") tombol.kanan = true;
+  if (k === " ") { lemparBola(); e.preventDefault(); }
+});
+document.addEventListener("keyup", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") tombol.kiri = false;
+  if (k === "arrowright" || k === "d") tombol.kanan = false;
+});
+
+document.getElementById("btnMulai").onclick = mulai;
+
+// tampilan awal
+buatBata();
+bolaNempel();
+status = "belum";
+segarkanInfo();
+gambar();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_47",
+    slug: "tetris-mini-buatan-sendiri-canvas",
+    owner: "seed_u_fajar",
+    title: "Tetris Mini Buatan Sendiri pakai Canvas",
+    language: "website",
+    views: 331,
+    likes: 12,
+    likeShift: 35,
+    createdDaysAgo: 11,
+    createdHour: 5,
+    updatedDaysAgo: 2,
+    updatedHour: 8,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tetris Mini — Canvas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Tetris Mini 🧩</h1>
+
+  <div class="arena">
+    <div class="panggung">
+      <canvas id="kanvas" width="240" height="480"></canvas>
+      <div class="layar" id="layar">
+        <h2 id="layarJudul">Susun baloknya!</h2>
+        <p id="layarPesan">Panah kiri/kanan untuk geser, panah atas untuk putar,
+          panah bawah untuk turun cepat, Spasi untuk jatuhkan langsung.</p>
+        <button id="btnMulai">Mulai</button>
+      </div>
+    </div>
+    <aside class="samping">
+      <div class="kotak">
+        <h3>Berikutnya</h3>
+        <canvas id="pratinjau" width="96" height="96"></canvas>
+      </div>
+      <div class="kotak angka">
+        <p>Skor<br><b id="skor">0</b></p>
+        <p>Baris<br><b id="baris">0</b></p>
+        <p>Level<br><b id="level">1</b></p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- tombol buat layar sentuh -->
+  <div class="sentuh">
+    <button id="tKiri" aria-label="Kiri">◀</button>
+    <button id="tPutar" aria-label="Putar">⟳</button>
+    <button id="tTurun" aria-label="Turun">▼</button>
+    <button id="tJatuh" aria-label="Jatuhkan">⤓</button>
+    <button id="tKanan" aria-label="Kanan">▶</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `body {
+  font-family: sans-serif;
+  background: #0d1526;
+  color: #e8eef7;
+  text-align: center;
+  margin: 0;
+  padding: 20px 12px 40px;
+}
+h1 { font-size: 26px; margin: 4px 0 14px; }
+.arena {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.panggung { position: relative; }
+canvas#kanvas {
+  background: #0a0f1e;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  display: block;
+}
+.layar {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 10, 22, .85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 16px;
+}
+.layar h2 { margin: 0; font-size: 21px; }
+.layar p { margin: 0 0 10px; color: #c6d4e6; font-size: 13px; }
+.layar button {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.layar button:hover { background: #60a5fa; }
+.samping { display: flex; flex-direction: column; gap: 12px; }
+.kotak {
+  background: #131f38;
+  border: 1px solid #26395e;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 110px;
+}
+.kotak h3 { margin: 0 0 6px; font-size: 13px; color: #9db0c8; }
+.kotak.angka p { margin: 6px 0; color: #9db0c8; font-size: 13px; }
+.kotak.angka b { color: #fbbf24; font-size: 19px; }
+.sentuh {
+  margin: 16px auto 0;
+  display: none;
+  gap: 8px;
+  justify-content: center;
+}
+.sentuh button {
+  width: 54px;
+  height: 48px;
+  font-size: 18px;
+  border-radius: 10px;
+  border: 1px solid #26395e;
+  background: #131f38;
+  color: #93c5fd;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .sentuh { display: flex; }
+}`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Tetris mini: 7 tetromino, putar, baris penuh terhapus,
+// skor & level naik. Papan 10x20 disimpan sebagai array 2D,
+// balok aktif digambar di atasnya setiap frame.
+
+const KOL = 10;
+const BAR = 20;
+const SEL = 24;
+
+const kanvas = document.getElementById("kanvas");
+const ctx = kanvas.getContext("2d");
+const ctxNext = document.getElementById("pratinjau").getContext("2d");
+
+// bentuk tiap tetromino sebagai matriks; angka = indeks warna
+const BENTUK = [
+  [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]], // I
+  [[2, 2], [2, 2]], // O
+  [[0, 3, 0], [3, 3, 3]], // T
+  [[0, 4, 4], [4, 4, 0]], // S
+  [[5, 5, 0], [0, 5, 5]], // Z
+  [[6, 0, 0], [6, 6, 6]], // J
+  [[0, 0, 7], [7, 7, 7]], // L
+];
+const WARNA = [null, "#22d3ee", "#facc15", "#c084fc", "#4ade80", "#f87171", "#60a5fa", "#fb923c"];
+const POIN_BARIS = [0, 100, 300, 500, 800];
+
+let papan = [];
+let aktif = null;
+let berikut = null;
+let skor = 0;
+let barisTotal = 0;
+let level = 1;
+let status = "belum"; // belum | main | selesai
+let raf = null;
+let hitungJatuh = 0;
+let capWaktu = 0;
+
+const elSkor = document.getElementById("skor");
+const elBaris = document.getElementById("baris");
+const elLevel = document.getElementById("level");
+const layar = document.getElementById("layar");
+
+function papanKosong() {
+  return Array.from({ length: BAR }, () => Array(KOL).fill(0));
+}
+
+function balokAcak() {
+  const i = Math.floor(Math.random() * BENTUK.length);
+  const bentuk = BENTUK[i].map((baris) => [...baris]);
+  return {
+    bentuk: bentuk,
+    x: Math.floor((KOL - bentuk[0].length) / 2),
+    y: i === 0 ? -1 : 0, // balok I muncul sedikit lebih tinggi
+  };
+}
+
+function tabrakan(bentuk, px, py) {
+  for (let y = 0; y < bentuk.length; y++) {
+    for (let x = 0; x < bentuk[y].length; x++) {
+      if (!bentuk[y][x]) continue;
+      const gx = px + x;
+      const gy = py + y;
+      if (gx < 0 || gx >= KOL || gy >= BAR) return true;
+      if (gy >= 0 && papan[gy][gx]) return true;
+    }
+  }
+  return false;
+}
+
+function kunciBalok() {
+  for (let y = 0; y < aktif.bentuk.length; y++) {
+    for (let x = 0; x < aktif.bentuk[y].length; x++) {
+      if (!aktif.bentuk[y][x]) continue;
+      const gy = aktif.y + y;
+      if (gy < 0) return gameOver(); // balok menumpuk sampai atas
+      papan[gy][aktif.x + x] = aktif.bentuk[y][x];
+    }
+  }
+  hapusBarisPenuh();
+  munculBerikutnya();
+}
+
+function hapusBarisPenuh() {
+  let terhapus = 0;
+  papan = papan.filter((baris) => {
+    if (baris.every((sel) => sel !== 0)) {
+      terhapus++;
+      return false;
+    }
+    return true;
+  });
+  while (papan.length < BAR) papan.unshift(Array(KOL).fill(0));
+  if (terhapus > 0) {
+    skor += POIN_BARIS[terhapus] * level;
+    barisTotal += terhapus;
+    level = Math.floor(barisTotal / 10) + 1;
+    segarkanInfo();
+  }
+}
+
+function munculBerikutnya() {
+  aktif = berikut || balokAcak();
+  berikut = balokAcak();
+  if (tabrakan(aktif.bentuk, aktif.x, aktif.y)) return gameOver();
+  gambarPratinjau();
+}
+
+function intervalJatuh() {
+  return Math.max(120, 800 - (level - 1) * 70);
+}
+
+function putaran(t) {
+  raf = requestAnimationFrame(putaran);
+  if (status !== "main") return;
+  if (!capWaktu) capWaktu = t;
+  hitungJatuh += t - capWaktu;
+  capWaktu = t;
+  if (hitungJatuh > intervalJatuh()) {
+    turunSatu();
+    hitungJatuh = 0;
+  }
+  gambar();
+}
+
+function turunSatu() {
+  if (!tabrakan(aktif.bentuk, aktif.x, aktif.y + 1)) {
+    aktif.y++;
+  } else {
+    kunciBalok();
+  }
+}
+
+function geser(dx) {
+  if (status !== "main") return;
+  if (!tabrakan(aktif.bentuk, aktif.x + dx, aktif.y)) aktif.x += dx;
+  gambar();
+}
+
+function putar() {
+  if (status !== "main") return;
+  const lama = aktif.bentuk;
+  const diputar = lama[0].map((_, i) => lama.map((baris) => baris[i]).reverse());
+  // coba beberapa geseran (wall kick sederhana) sebelum menyerah
+  for (const geserX of [0, -1, 1, -2, 2]) {
+    if (!tabrakan(diputar, aktif.x + geserX, aktif.y)) {
+      aktif.bentuk = diputar;
+      aktif.x += geserX;
+      break;
+    }
+  }
+  gambar();
+}
+
+function jatuhLangsung() {
+  if (status !== "main") return;
+  while (!tabrakan(aktif.bentuk, aktif.x, aktif.y + 1)) {
+    aktif.y++;
+    skor += 1; // bonus kecil per sel jatuh keras
+  }
+  segarkanInfo();
+  kunciBalok();
+  gambar();
+}
+
+function segarkanInfo() {
+  elSkor.textContent = skor;
+  elBaris.textContent = barisTotal;
+  elLevel.textContent = level;
+}
+
+function gambarSel(c, gx, gy, warna, ukuran) {
+  c.fillStyle = warna;
+  c.fillRect(gx * ukuran + 1, gy * ukuran + 1, ukuran - 2, ukuran - 2);
+}
+
+function gambar() {
+  ctx.fillStyle = "#0a0f1e";
+  ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+  // garis bantu tipis
+  ctx.strokeStyle = "rgba(255,255,255,.05)";
+  for (let x = 1; x < KOL; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * SEL, 0);
+    ctx.lineTo(x * SEL, kanvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y < BAR; y++) {
+    for (let x = 0; x < KOL; x++) {
+      if (papan[y][x]) gambarSel(ctx, x, y, WARNA[papan[y][x]], SEL);
+    }
+  }
+  if (aktif) {
+    for (let y = 0; y < aktif.bentuk.length; y++) {
+      for (let x = 0; x < aktif.bentuk[y].length; x++) {
+        const v = aktif.bentuk[y][x];
+        if (v && aktif.y + y >= 0) gambarSel(ctx, aktif.x + x, aktif.y + y, WARNA[v], SEL);
+      }
+    }
+  }
+}
+
+function gambarPratinjau() {
+  const u = 24;
+  ctxNext.fillStyle = "#0a0f1e";
+  ctxNext.fillRect(0, 0, 96, 96);
+  if (!berikut) return;
+  const b = berikut.bentuk;
+  const lebar = b[0].length * u;
+  const tinggi = b.length * u;
+  const ox = (96 - lebar) / 2 / u;
+  const oy = (96 - tinggi) / 2 / u;
+  for (let y = 0; y < b.length; y++) {
+    for (let x = 0; x < b[y].length; x++) {
+      if (b[y][x]) gambarSel(ctxNext, ox + x, oy + y, WARNA[b[y][x]], u);
+    }
+  }
+}
+
+function mulai() {
+  papan = papanKosong();
+  skor = 0;
+  barisTotal = 0;
+  level = 1;
+  berikut = null;
+  hitungJatuh = 0;
+  capWaktu = 0;
+  segarkanInfo();
+  munculBerikutnya();
+  status = "main";
+  layar.style.display = "none";
+  gambar();
+  if (!raf) raf = requestAnimationFrame(putaran);
+}
+
+function gameOver() {
+  status = "selesai";
+  document.getElementById("layarJudul").textContent = "Tumpukannya penuh!";
+  document.getElementById("layarPesan").textContent =
+    "Skor akhir " + skor + " dari " + barisTotal + " baris (level " + level + ").";
+  document.getElementById("btnMulai").textContent = "Main Lagi";
+  layar.style.display = "flex";
+}
+
+document.addEventListener("keydown", (e) => {
+  if (status !== "main") return;
+  if (e.key === "ArrowLeft") { geser(-1); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { geser(1); e.preventDefault(); }
+  else if (e.key === "ArrowDown") { turunSatu(); hitungJatuh = 0; e.preventDefault(); }
+  else if (e.key === "ArrowUp" || e.key.toLowerCase() === "x") { putar(); e.preventDefault(); }
+  else if (e.key === " ") { jatuhLangsung(); e.preventDefault(); }
+});
+
+// tombol sentuh
+document.getElementById("tKiri").onclick = () => geser(-1);
+document.getElementById("tKanan").onclick = () => geser(1);
+document.getElementById("tTurun").onclick = () => { if (status === "main") { turunSatu(); hitungJatuh = 0; } };
+document.getElementById("tPutar").onclick = putar;
+document.getElementById("tJatuh").onclick = jatuhLangsung;
+document.getElementById("btnMulai").onclick = mulai;
+
+// tampilan awal: papan kosong
+papan = papanKosong();
+gambar();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_48",
+    slug: "flappy-kotak-klik-spasi-terbang",
+    owner: "seed_u_dimas",
+    title: "Flappy Kotak — Klik atau Spasi buat Terbang",
+    language: "website",
+    views: 274,
+    likes: 12,
+    likeShift: 36,
+    createdDaysAgo: 8,
+    createdHour: 7,
+    updatedDaysAgo: 1,
+    updatedHour: 4,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Flappy Kotak</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Flappy Kotak 🟨</h1>
+  <p class="info">Skor: <b id="skor">0</b> &nbsp;|&nbsp; Terbaik sesi ini: <b id="terbaik">0</b></p>
+
+  <div class="panggung">
+    <canvas id="kanvas" width="380" height="480"></canvas>
+    <div class="layar" id="layar">
+      <h2 id="layarJudul">Terbang sejauh mungkin!</h2>
+      <p id="layarPesan">Klik, sentuh, atau tekan Spasi untuk mengepak.
+        Lewati celah pipa untuk dapat poin.</p>
+      <button id="btnMulai">Mulai</button>
+    </div>
+  </div>
+
+  <p class="catatan">Satu kepakan = naik. Tidak mengepak = jatuh. Sesederhana itu, sesulit itu.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `body {
+  font-family: sans-serif;
+  background: #082f3a;
+  color: #e8eef7;
+  text-align: center;
+  margin: 0;
+  padding: 20px 12px 40px;
+}
+h1 { font-size: 26px; margin: 4px 0 6px; }
+.info { color: #9fc6cf; margin: 0 0 14px; }
+.info b { color: #facc15; }
+.panggung {
+  position: relative;
+  width: 380px;
+  max-width: 92vw;
+  margin: 0 auto;
+}
+canvas {
+  background: #7dd3e8;
+  border: 2px solid #0e7490;
+  border-radius: 10px;
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+}
+.layar {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 20, 26, .82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 20px;
+}
+.layar h2 { margin: 0; font-size: 23px; }
+.layar p { margin: 0 0 10px; color: #c6d4e6; max-width: 290px; }
+.layar button {
+  background: #facc15;
+  color: #1c1503;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 26px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.layar button:hover { background: #fde047; }
+.catatan { color: #6d97a3; font-size: 13px; margin-top: 16px; }`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Flappy versi kotak: satu tombol untuk mengepak, gravitasi
+// menarik ke bawah terus, pipa datang dari kanan.
+// Skor bertambah setiap berhasil melewati satu pipa.
+
+const kanvas = document.getElementById("kanvas");
+const ctx = kanvas.getContext("2d");
+const W = kanvas.width;
+const H = kanvas.height;
+const LANTAI = 26; // tinggi tanah di bawah
+
+const burung = { x: 72, y: H / 2, ukuran: 26, vy: 0 };
+const GRAVITASI = 0.45;
+const KEPAK = -7.6;
+const PIPA_LEBAR = 64;
+const CELAH = 132;
+const PIPA_CEPAT = 2.2;
+const JARAK_PIPA = 135; // dalam frame antar pipa
+
+let pipa = [];
+let frame = 0;
+let skor = 0;
+let terbaik = 0;
+let status = "belum"; // belum | main | selesai
+let raf = null;
+
+const elSkor = document.getElementById("skor");
+const elTerbaik = document.getElementById("terbaik");
+const layar = document.getElementById("layar");
+
+function pipaBaru() {
+  const tepi = 40;
+  const atas = tepi + Math.random() * (H - LANTAI - CELAH - tepi * 2);
+  pipa.push({ x: W + 10, atas: atas, terlewati: false });
+}
+
+function mulai() {
+  burung.y = H / 2;
+  burung.vy = 0;
+  pipa = [];
+  frame = 0;
+  skor = 0;
+  elSkor.textContent = skor;
+  status = "main";
+  layar.style.display = "none";
+  if (!raf) raf = requestAnimationFrame(putaran);
+}
+
+function kepak() {
+  if (status === "main") burung.vy = KEPAK;
+}
+
+function gameOver() {
+  status = "selesai";
+  terbaik = Math.max(terbaik, skor);
+  elTerbaik.textContent = terbaik;
+  document.getElementById("layarJudul").textContent = "Nabrak! 💥";
+  document.getElementById("layarPesan").textContent =
+    "Kamu melewati " + skor + " pipa. Terbaik sesi ini " + terbaik + ".";
+  document.getElementById("btnMulai").textContent = "Coba Lagi";
+  layar.style.display = "flex";
+}
+
+function putaran() {
+  raf = requestAnimationFrame(putaran);
+  if (status === "main") perbarui();
+  gambar();
+}
+
+function perbarui() {
+  frame++;
+  burung.vy += GRAVITASI;
+  burung.y += burung.vy;
+
+  if (frame % JARAK_PIPA === 1) pipaBaru();
+
+  for (const p of pipa) {
+    p.x -= PIPA_CEPAT;
+    // poin saat pipa lewat posisi burung
+    if (!p.terlewati && p.x + PIPA_LEBAR < burung.x) {
+      p.terlewati = true;
+      skor++;
+      elSkor.textContent = skor;
+    }
+    // tabrakan: burung kena pipa atas atau bawah
+    const kenaX = burung.x + burung.ukuran > p.x && burung.x < p.x + PIPA_LEBAR;
+    const kenaY = burung.y < p.atas || burung.y + burung.ukuran > p.atas + CELAH;
+    if (kenaX && kenaY) return gameOver();
+  }
+  pipa = pipa.filter((p) => p.x + PIPA_LEBAR > -10);
+
+  // nabrak langit-langit / tanah
+  if (burung.y < 0) { burung.y = 0; burung.vy = 0; }
+  if (burung.y + burung.ukuran >= H - LANTAI) return gameOver();
+}
+
+function gambar() {
+  // langit
+  ctx.fillStyle = "#7dd3e8";
+  ctx.fillRect(0, 0, W, H);
+
+  // pipa
+  for (const p of pipa) {
+    ctx.fillStyle = "#16a34a";
+    ctx.fillRect(p.x, 0, PIPA_LEBAR, p.atas);
+    ctx.fillRect(p.x, p.atas + CELAH, PIPA_LEBAR, H - LANTAI - (p.atas + CELAH));
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(p.x - 3, p.atas - 14, PIPA_LEBAR + 6, 14);
+    ctx.fillRect(p.x - 3, p.atas + CELAH, PIPA_LEBAR + 6, 14);
+  }
+
+  // tanah
+  ctx.fillStyle = "#a16207";
+  ctx.fillRect(0, H - LANTAI, W, LANTAI);
+  ctx.fillStyle = "#ca8a04";
+  ctx.fillRect(0, H - LANTAI, W, 6);
+
+  // burung kotak + mata + paruh
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(burung.x, burung.y, burung.ukuran, burung.ukuran);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(burung.x + 15, burung.y + 6, 8, 8);
+  ctx.fillStyle = "#111";
+  ctx.fillRect(burung.x + 18, burung.y + 9, 4, 4);
+  ctx.fillStyle = "#f97316";
+  ctx.fillRect(burung.x + burung.ukuran - 2, burung.y + 14, 8, 6);
+}
+
+// semua jenis masukan memicu kepak
+kanvas.addEventListener("pointerdown", kepak);
+document.addEventListener("keydown", (e) => {
+  if (e.key === " " || e.key === "ArrowUp") {
+    kepak();
+    e.preventDefault();
+  }
+});
+document.getElementById("btnMulai").onclick = mulai;
+
+gambar();`,
+      },
+    ],
+  },
+  {
+    id: "seed_p_49",
+    slug: "game-memori-balik-kartu",
+    owner: "seed_u_nabila",
+    title: "Game Memori: Balik Kartu & Cari Pasangannya",
+    language: "website",
+    views: 196,
+    likes: 11,
+    likeShift: 37,
+    createdDaysAgo: 5,
+    createdHour: 3,
+    updatedDaysAgo: 1,
+    updatedHour: 9,
+    files: [
+      {
+        name: "index.html",
+        language: "html",
+        content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Memori — Balik Kartu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Game Memori 🃏</h1>
+  <p class="info">
+    Langkah: <b id="langkah">0</b> &nbsp;|&nbsp;
+    Pasangan: <b id="pasangan">0</b>/8 &nbsp;|&nbsp;
+    Waktu: <b id="waktu">0:00</b>
+  </p>
+
+  <div class="papan" id="papan"></div>
+
+  <div class="selesai" id="selesai" style="display:none">
+    <h2>Semua pasangan ketemu! 🎉</h2>
+    <p id="ringkasan"></p>
+    <button id="btnLagi">Main Lagi</button>
+  </div>
+
+  <p class="catatan">Klik dua kartu untuk membaliknya. Kalau gambarnya sama, kartunya tetap terbuka.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>`,
+      },
+      {
+        name: "style.css",
+        language: "css",
+        content: `body {
+  font-family: sans-serif;
+  background: #17112b;
+  color: #ece7fa;
+  text-align: center;
+  margin: 0;
+  padding: 20px 12px 40px;
+}
+h1 { font-size: 26px; margin: 4px 0 6px; }
+.info { color: #b3a8d9; margin: 0 0 16px; }
+.info b { color: #c084fc; }
+.papan {
+  display: grid;
+  grid-template-columns: repeat(4, 76px);
+  gap: 10px;
+  justify-content: center;
+  margin: 0 auto;
+}
+.kartu {
+  width: 76px;
+  height: 96px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 36px;
+  background: #4c1d95;
+  color: #ece7fa;
+  transition: transform .18s ease, background .18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.kartu:hover { transform: translateY(-3px); }
+.kartu .belakang { font-size: 26px; color: #c4b5fd; }
+.kartu.terbuka { background: #ede9fe; cursor: default; }
+.kartu.cocok { background: #22c55e; cursor: default; }
+.kartu.cocok:hover, .kartu.terbuka:hover { transform: none; }
+.selesai {
+  margin: 22px auto 0;
+  max-width: 360px;
+  background: #241a45;
+  border: 1px solid #4c1d95;
+  border-radius: 14px;
+  padding: 18px;
+}
+.selesai h2 { margin: 0 0 6px; font-size: 20px; }
+.selesai p { margin: 0 0 12px; color: #b3a8d9; }
+.selesai button {
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.selesai button:hover { background: #8b5cf6; }
+.catatan { color: #8577b8; font-size: 13px; margin-top: 18px; }
+@media (max-width: 420px) {
+  .papan { grid-template-columns: repeat(4, 64px); }
+  .kartu { width: 64px; height: 82px; font-size: 30px; }
+}`,
+      },
+      {
+        name: "script.js",
+        language: "javascript",
+        content: `// Game memori: 16 kartu, 8 pasang emoji. Balik dua kartu,
+// kalau sama-sama cocok kartunya tetap terbuka.
+// Ada penghitung langkah dan timer yang mulai jalan
+// sejak kartu pertama dibalik.
+
+const EMOJI = ["🍕", "🚗", "🐱", "🌻", "⚽", "🎸", "🚀", "🍩"];
+
+const papan = document.getElementById("papan");
+const elLangkah = document.getElementById("langkah");
+const elPasangan = document.getElementById("pasangan");
+const elWaktu = document.getElementById("waktu");
+const kotakSelesai = document.getElementById("selesai");
+
+let terbuka = []; // kartu yang sedang terbuka (maks 2)
+let kunci = false; // true saat menunggu dua kartu ditutup lagi
+let langkah = 0;
+let pasangan = 0;
+let detik = 0;
+let timer = null;
+
+function acak(arr) {
+  // Fisher-Yates, sama seperti di pelajaran array
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+
+function formatWaktu(d) {
+  const menit = Math.floor(d / 60);
+  const sisa = d % 60;
+  return menit + ":" + String(sisa).padStart(2, "0");
+}
+
+function mulaiTimer() {
+  if (timer) return;
+  timer = setInterval(() => {
+    detik++;
+    elWaktu.textContent = formatWaktu(detik);
+  }, 1000);
+}
+
+function buatPapan() {
+  papan.innerHTML = "";
+  terbuka = [];
+  kunci = false;
+  langkah = 0;
+  pasangan = 0;
+  detik = 0;
+  clearInterval(timer);
+  timer = null;
+  elLangkah.textContent = "0";
+  elPasangan.textContent = "0";
+  elWaktu.textContent = "0:00";
+  kotakSelesai.style.display = "none";
+
+  const isi = acak([...EMOJI, ...EMOJI]);
+  for (const emoji of isi) {
+    const kartu = document.createElement("button");
+    kartu.className = "kartu";
+    kartu.dataset.emoji = emoji;
+    kartu.innerHTML = '<span class="belakang">?</span>';
+    kartu.onclick = () => balik(kartu);
+    papan.appendChild(kartu);
+  }
+}
+
+function balik(kartu) {
+  if (kunci) return;
+  if (kartu.classList.contains("terbuka") || kartu.classList.contains("cocok")) return;
+
+  mulaiTimer();
+  kartu.classList.add("terbuka");
+  kartu.textContent = kartu.dataset.emoji;
+  terbuka.push(kartu);
+  if (terbuka.length < 2) return;
+
+  langkah++;
+  elLangkah.textContent = langkah;
+  const a = terbuka[0];
+  const b = terbuka[1];
+
+  if (a.dataset.emoji === b.dataset.emoji) {
+    a.classList.add("cocok");
+    b.classList.add("cocok");
+    terbuka = [];
+    pasangan++;
+    elPasangan.textContent = pasangan;
+    if (pasangan === EMOJI.length) menang();
+  } else {
+    // tidak cocok: beri waktu melihat, lalu tutup lagi
+    kunci = true;
+    setTimeout(() => {
+      for (const k of [a, b]) {
+        k.classList.remove("terbuka");
+        k.innerHTML = '<span class="belakang">?</span>';
+      }
+      terbuka = [];
+      kunci = false;
+    }, 750);
+  }
+}
+
+function menang() {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById("ringkasan").textContent =
+    "Selesai dalam " + langkah + " langkah dan " + formatWaktu(detik) +
+    ". Makin sedikit langkahnya, makin tajam ingatanmu!";
+  kotakSelesai.style.display = "block";
+}
+
+document.getElementById("btnLagi").onclick = buatPapan;
+buatPapan();`,
+      },
+    ],
+  },
 ];
 
 // ---------- Log eksekusi ----------
@@ -3636,6 +5139,18 @@ const EXEC_SPECS: ExecSpec[] = [
   ["seed_p_28", "seed_u_dimas", 0, 2, "ok", 129],
   ["seed_p_40", "seed_u_citra", 0, 5, "ok", 1520],
   ["seed_p_42", "seed_u_dewi", 0, 8, "ok", 1660],
+  ["seed_p_45", "seed_u_bagus", 6, 2, "ok", 88],
+  ["seed_p_46", "seed_u_putri", 5, 4, "ok", 94],
+  ["seed_p_45", "seed_u_rizky", 4, 5, "ok", 91],
+  ["seed_p_47", "seed_u_fajar", 3, 3, "ok", 103],
+  ["seed_p_46", "seed_u_dewi", 2, 6, "ok", 79],
+  ["seed_p_47", "seed_u_andika", 2, 8, "ok", 97],
+  ["seed_p_48", "seed_u_dimas", 1, 7, "ok", 83],
+  ["seed_p_49", "seed_u_nabila", 1, 4, "ok", 76],
+  ["seed_p_45", "seed_u_citra", 1, 9, "ok", 85],
+  ["seed_p_48", "seed_u_eko", 0, 2, "error", 41],
+  ["seed_p_49", "seed_u_rina", 0, 6, "ok", 81],
+  ["seed_p_45", "seed_u_salsa", 0, 8, "ok", 90],
 ];
 
 const PROJECT_LANG: Record<string, string> = Object.fromEntries(
